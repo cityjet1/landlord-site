@@ -106,9 +106,15 @@ textarea.short { min-height:70px; }
 .searchbox input { width:100%; font-family:var(--sans); font-size:15.5px; padding:11px 14px 11px 42px;
   border:1px solid #c3ccd4; border-radius:999px; background:#fff; color:var(--ink);
   transition:border-color .15s ease, box-shadow .15s ease; }
+.section-head { font-family:var(--serif); font-size:21px; font-weight:600; color:var(--navy);
+  margin:30px 0 2px; padding-bottom:8px; border-bottom:2px solid var(--gold-bright); }
+select { width:100%; font-family:var(--sans); font-size:15.5px; padding:10px 12px;
+  border:1px solid #c3ccd4; border-radius:10px; background:#fff; color:var(--ink); }
+select:focus { border-color:var(--navy); box-shadow:0 0 0 3px rgba(22,50,79,.14); outline:none; }
 .noresult { color:var(--soft); font-size:15px; margin:16px 0; }
 .pill { font-size:11.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--gold);
   border:1px solid var(--gold-bright); border-radius:999px; padding:2px 10px; }
+.pill.resolved { color:var(--ok); border-color:var(--ok); background:rgba(30,107,79,.07); }
 </style>
 </head>
 <body>
@@ -336,6 +342,19 @@ function shell(inner) {
     + '<footer class="foot"><span>' + (content && content.updated ? 'Last updated ' + fmtDate(content.updated) : '') + '</span>'
     + '<span><a href="#/edit">Edit page</a></span></footer>';
 }
+function sectionNames() {
+  var s = (content && content.sections) || [];
+  return [s[0] || 'Tenant issues', s[1] || 'Landlord issues'];
+}
+function postSection(p) { return p.section === 1 ? 1 : 0; }
+function postCard(p) {
+  return '<div class="card post-card">'
+    + '<p class="date">' + esc(fmtDate(p.date)) + (p.resolved ? ' &nbsp;<span class="pill resolved">Resolved</span>' : '') + '</p>'
+    + '<h2><a href="#/p/' + p.id + '">' + esc(p.title) + '</a></h2>'
+    + '<p class="excerpt">' + esc(excerpt(p)) + '</p>'
+    + '<a class="read" href="#/p/' + p.id + '">Read more &rarr;</a>'
+    + '</div>';
+}
 function viewHome() {
   var q = (sessionStorage.getItem('site_q') || '').toLowerCase();
   var all = (content.posts || []).filter(function (p) { return !p.hidden; })
@@ -347,13 +366,13 @@ function viewHome() {
   h += '<div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="#55616b" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg><input type="text" id="q" placeholder="Search all posts…" value="' + esc(sessionStorage.getItem('site_q') || '') + '"></div>';
   if (!all.length) h += '<div class="card"><p class="status">No posts yet.</p></div>';
   else if (q && !posts.length) h += '<p class="noresult">Nothing matches that search.</p>';
-  posts.forEach(function (p) {
-    h += '<div class="card post-card">'
-      + '<p class="date">' + esc(fmtDate(p.date)) + '</p>'
-      + '<h2><a href="#/p/' + p.id + '">' + esc(p.title) + '</a></h2>'
-      + '<p class="excerpt">' + esc(excerpt(p)) + '</p>'
-      + '<a class="read" href="#/p/' + p.id + '">Read more &rarr;</a>'
-      + '</div>';
+  var names = sectionNames();
+  [0, 1].forEach(function (si) {
+    var group = posts.filter(function (p) { return postSection(p) === si; });
+    group.sort(function (a, b) { return (a.resolved ? 1 : 0) - (b.resolved ? 1 : 0); });
+    if (!group.length) return;
+    h += '<h2 class="section-head">' + esc(names[si]) + '</h2>';
+    group.forEach(function (p) { h += postCard(p); });
   });
   return h;
 }
@@ -377,7 +396,7 @@ function viewPost(id) {
   if (!p) return '<p class="status">That post was not found. <a href="#/">Back to the page</a></p>';
   return '<article class="article">'
     + '<a class="back" href="#/">&larr; All posts</a>'
-    + '<p class="date">' + esc(fmtDate(p.date)) + '</p>'
+    + '<p class="date">' + esc(fmtDate(p.date)) + (p.resolved ? ' &nbsp;<span class="pill resolved">Resolved</span>' : '') + '</p>'
     + '<h1>' + esc(p.title) + '</h1>'
     + '<div class="body">' + renderBody(p) + '</div>'
     + '</article>';
@@ -395,12 +414,15 @@ function splash(msg, isEditor) {
 function startEditor() {
   ed = JSON.parse(JSON.stringify(content));
 }
+function postSectionEd(p) { return p.section === 1 ? 1 : 0; }
 function editorHtml() {
   var h = '<div class="card">'
     + '<strong>Page settings</strong>'
     + '<label for="fTitle">Page title</label><input type="text" id="fTitle" value="' + esc(ed.title) + '">'
     + '<label for="fTag">Tagline (under the title)</label><input type="text" id="fTag" value="' + esc(ed.tagline || '') + '">'
     + '<label for="fIntro">Intro paragraph on the home page</label><textarea class="short" id="fIntro">' + esc(ed.intro || '') + '</textarea>'
+    + '<label for="fSec1">First section name</label><input type="text" id="fSec1" value="' + esc((ed.sections || [])[0] || 'Tenant issues') + '">'
+    + '<label for="fSec2">Second section name</label><input type="text" id="fSec2" value="' + esc((ed.sections || [])[1] || 'Landlord issues') + '">'
     + '</div>';
   h += '<div class="btnrow"><button class="primary" id="addPost">Add a new post</button></div>';
   ed.posts.forEach(function (p, i) {
@@ -411,6 +433,10 @@ function editorHtml() {
       + '<button class="danger" data-act="del">Delete</button></div>'
       + '<label>Title</label><input type="text" data-f="title" value="' + esc(p.title) + '">'
       + '<label>Date</label><input type="date" data-f="date" value="' + esc(p.date || todayIso()) + '">'
+      + '<label>Section</label><select data-f="section">'
+      + '<option value="0"' + (postSectionEd(p) === 0 ? ' selected' : '') + '>' + esc((ed.sections || [])[0] || 'Tenant issues') + '</option>'
+      + '<option value="1"' + (postSectionEd(p) === 1 ? ' selected' : '') + '>' + esc((ed.sections || [])[1] || 'Landlord issues') + '</option>'
+      + '</select>'
       + '<label>Text</label><textarea data-f="body">' + esc(p.body) + '</textarea>'
       + '<p class="field-note">A blank line starts a new paragraph. Use **bold** for bold. Web addresses become links automatically.</p>'
       + '<div class="btnrow"><button data-act="photo">Add photo</button></div>'
@@ -422,6 +448,8 @@ function editorHtml() {
         + '<button class="danger" data-act="delphoto" data-ph="' + ph.id + '">Remove</button></div>';
     });
     h += '</div>'
+      + '<div class="chk"><input type="checkbox" id="res' + i + '" data-f="resolved" ' + (p.resolved ? 'checked' : '') + '>'
+      + '<label for="res' + i + '" style="margin:0;font-weight:400">This issue is resolved (it stays on the page, marked resolved)</label></div>'
       + '<div class="chk"><input type="checkbox" id="hid' + i + '" data-f="hidden" ' + (p.hidden ? 'checked' : '') + '>'
       + '<label for="hid' + i + '" style="margin:0;font-weight:400">Hide this post from the page</label></div>'
       + '</div>';
@@ -446,6 +474,8 @@ function collectEdits() {
   ed.title = document.getElementById('fTitle').value.trim() || 'Landlord Matters';
   ed.tagline = document.getElementById('fTag').value;
   ed.intro = document.getElementById('fIntro').value;
+  ed.sections = [document.getElementById('fSec1').value.trim() || 'Tenant issues',
+                 document.getElementById('fSec2').value.trim() || 'Landlord issues'];
   document.querySelectorAll('.post-edit').forEach(function (el) {
     var i = +el.getAttribute('data-i');
     var p = ed.posts[i];
@@ -453,6 +483,8 @@ function collectEdits() {
     p.date = el.querySelector('[data-f=date]').value;
     p.body = el.querySelector('[data-f=body]').value;
     p.hidden = el.querySelector('[data-f=hidden]').checked;
+    p.section = el.querySelector('[data-f=section]').value === '1' ? 1 : 0;
+    p.resolved = el.querySelector('[data-f=resolved]').checked;
   });
 }
 function bindEditor() {
@@ -460,7 +492,7 @@ function bindEditor() {
   document.getElementById('saveBtn').onclick = saveContent;
   document.getElementById('addPost').onclick = function () {
     collectEdits();
-    ed.posts.unshift({ id: uid(), title: 'New post', date: todayIso(), body: '', photos: [], hidden: false });
+    ed.posts.unshift({ id: uid(), title: 'New post', date: todayIso(), body: '', photos: [], hidden: false, resolved: false, section: 0 });
     renderEditor();
     window.scrollTo(0, 0);
   };
