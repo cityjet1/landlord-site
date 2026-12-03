@@ -303,7 +303,7 @@ function shell(inner) {
     + '<header class="band"><div class="inner brand"><div class="btext">'
     + '<h1><a href="#/" style="color:#fff;text-decoration:none">' + esc(t.title) + '</a></h1>'
     + (t.tagline ? '<p class="tag">' + esc(t.tagline) + '</p>' : '')
-    + '</div><img class="logo" src="logo.png" alt=""></div></header>'
+    + '</div><img class="logo" src="logo.png?v=2" alt=""></div></header>'
     + '<div class="wrap">' + inner + '</div>'
     + '<footer class="foot"><span>' + (content && content.updated ? 'Last updated ' + fmtDate(content.updated) : '') + '</span>'
     + '<span><a href="#/edit">Edit page</a></span></footer>';
@@ -404,7 +404,7 @@ function renderEditor() {
   var t = content || { title: 'Landlord Matters' };
   document.getElementById('top').innerHTML = ''
     + '<header class="band"><div class="inner brand"><div class="btext"><h1>' + esc(t.title) + '</h1>'
-    + '<p class="tag">Editing</p></div><img class="logo" src="logo.png" alt=""></div></header>'
+    + '<p class="tag">Editing</p></div><img class="logo" src="logo.png?v=2" alt=""></div></header>'
     + '<div class="editbar"><div class="inner">'
     + '<span class="t">Editor</span>'
     + '<span class="status" id="saveStatus"></span>'
