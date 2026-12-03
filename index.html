@@ -111,6 +111,19 @@ textarea.short { min-height:70px; }
 select { width:100%; font-family:var(--sans); font-size:15.5px; padding:10px 12px;
   border:1px solid #c3ccd4; border-radius:10px; background:#fff; color:var(--ink); }
 select:focus { border-color:var(--navy); box-shadow:0 0 0 3px rgba(22,50,79,.14); outline:none; }
+.req-card { border-left:4px solid var(--gold-bright); }
+.req-title { margin:0 0 6px; font-family:var(--serif); font-size:20px; font-weight:600; color:var(--navy); }
+.checklist { list-style:none; padding:0; margin:8px 0 0; }
+.checklist li { position:relative; padding-left:28px; margin:9px 0; font-size:16px; }
+.checklist li:before { content:"\2713"; position:absolute; left:2px; color:var(--ok); font-weight:700; }
+.cardfoot { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin-top:14px; }
+.cardfoot .read { margin-top:0; }
+a.petition { display:inline-block; font-size:14px; font-weight:600; color:var(--gold); text-decoration:none;
+  border:1.5px solid var(--gold-bright); border-radius:999px; padding:7px 16px; }
+a.petition:hover { background:rgba(200,162,75,.12); }
+button.vote { font-size:14px; padding:7px 16px; border-color:#d9b3ab; color:#a4341f; }
+button.vote:hover:not(:disabled) { background:#fdf3f1; }
+span.vote.done { font-size:14px; font-weight:600; color:var(--ok); }
 .noresult { color:var(--soft); font-size:15px; margin:16px 0; }
 .pill { font-size:11.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--gold);
   border:1px solid var(--gold-bright); border-radius:999px; padding:2px 10px; }
@@ -133,6 +146,11 @@ var REDIRECT = window.location.origin + window.location.pathname;
 var CONTENT_PATH = '/landlord-site/content.json';
 var PHOTO_DIR = '/landlord-site/photos';
 var PUBLIC_URL = null; // when set to a shared content URL, the page is publicly viewable
+/* Voting: free Supabase project (Postgres + REST). Anonymous visitors may insert
+   one vote row and read counts; nothing else. VOTE_URL null = voting off. */
+var VOTE_URL = null;   // e.g. 'https://xyz.supabase.co'
+var VOTE_KEY = null;   // anon public key (safe to expose; access rules limit it to votes)
+var VOTE_TABLE = 'votes';
 
 var Dbx = (function () {
   var token = null, accountName = null;
@@ -330,6 +348,63 @@ function hydratePhotos(rootEl) {
   });
 }
 
+/* ---------------- voting ---------------- */
+var voteCounts = null; // {post_id: n} once loaded
+var votesLoading = false;
+var myVotes = null;    // {post_id: true} from localStorage
+function loadMyVotes() {
+  if (myVotes) return myVotes;
+  try { myVotes = JSON.parse(localStorage.getItem('lm_votes') || '{}'); } catch (e) { myVotes = {}; }
+  return myVotes;
+}
+function votesOn() { return !!VOTE_URL && !!VOTE_KEY; }
+function fetchCounts() {
+  if (!votesOn()) return Promise.resolve({});
+  return fetch(VOTE_URL + '/rest/v1/' + VOTE_TABLE + '?select=post_id', {
+    headers: { apikey: VOTE_KEY, Authorization: 'Bearer ' + VOTE_KEY }
+  }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+    var c = {};
+    (rows || []).forEach(function (row) { c[row.post_id] = (c[row.post_id] || 0) + 1; });
+    voteCounts = c;
+    return c;
+  }).catch(function () { voteCounts = {}; return {}; });
+}
+function castVote(postId) {
+  loadMyVotes();
+  if (myVotes[postId]) return Promise.resolve(false);
+  return fetch(VOTE_URL + '/rest/v1/' + VOTE_TABLE, {
+    method: 'POST',
+    headers: { apikey: VOTE_KEY, Authorization: 'Bearer ' + VOTE_KEY,
+      'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ post_id: postId })
+  }).then(function (r) {
+    if (!r.ok) return false;
+    myVotes[postId] = true;
+    localStorage.setItem('lm_votes', JSON.stringify(myVotes));
+    voteCounts[postId] = (voteCounts[postId] || 0) + 1;
+    return true;
+  }).catch(function () { return false; });
+}
+function voteButtonHtml(p) {
+  if (!votesOn()) return '';
+  loadMyVotes();
+  var n = (voteCounts && voteCounts[p.id]) || 0;
+  if (myVotes[p.id]) return '<span class="vote done">&#10003; Backed' + (n ? ' &middot; ' + n : '') + '</span>';
+  return '<button class="vote" data-vote="' + p.id + '">&#9829; Back this' + (n ? ' &middot; ' + n : '') + '</button>';
+}
+function bindVotes(rootEl) {
+  rootEl.querySelectorAll('button[data-vote]').forEach(function (btn) {
+    btn.onclick = function () {
+      var id = btn.getAttribute('data-vote');
+      btn.disabled = true;
+      castVote(id).then(function (ok) {
+        if (ok) renderRoute();
+        else btn.disabled = false;
+      });
+    };
+  });
+}
+
 /* ---------------- views ---------------- */
 function shell(inner) {
   var t = content || { title: 'Landlord Matters', tagline: '', intro: '' };
@@ -352,7 +427,9 @@ function postCard(p) {
     + '<p class="date">' + esc(fmtDate(p.date)) + (p.resolved ? ' &nbsp;<span class="pill resolved">Resolved</span>' : '') + '</p>'
     + '<h2><a href="#/p/' + p.id + '">' + esc(p.title) + '</a></h2>'
     + '<p class="excerpt">' + esc(excerpt(p)) + '</p>'
-    + '<a class="read" href="#/p/' + p.id + '">Read more &rarr;</a>'
+    + '<div class="cardfoot"><a class="read" href="#/p/' + p.id + '">Read more &rarr;</a>'
+    + (p.petition ? '<a class="petition" href="' + esc(p.petition) + '" target="_blank" rel="noopener">Support the petition &rarr;</a>' : '')
+    + voteButtonHtml(p) + '</div>'
     + '</div>';
 }
 function viewHome() {
@@ -367,12 +444,27 @@ function viewHome() {
   if (!all.length) h += '<div class="card"><p class="status">No posts yet.</p></div>';
   else if (q && !posts.length) h += '<p class="noresult">Nothing matches that search.</p>';
   var names = sectionNames();
+  var reqs = content.requirements || [];
   [0, 1].forEach(function (si) {
     var group = posts.filter(function (p) { return postSection(p) === si; });
-    group.sort(function (a, b) { return (a.resolved ? 1 : 0) - (b.resolved ? 1 : 0); });
-    if (!group.length) return;
+    var reqItems = ((reqs[si] || {}).items) || [];
+    if (!group.length && !reqItems.length) return;
+    var vc = voteCounts || {};
+    group.sort(function (a, b) {
+      var r = (a.resolved ? 1 : 0) - (b.resolved ? 1 : 0);
+      if (r) return r;
+      var v = (vc[b.id] || 0) - (vc[a.id] || 0);
+      if (v) return v;
+      return (b.date || '').localeCompare(a.date || '');
+    });
     h += '<h2 class="section-head">' + esc(names[si]) + '</h2>';
     group.forEach(function (p) { h += postCard(p); });
+    if (reqItems.length) {
+      var defTitle = si === 0 ? 'What makes a good tenant' : 'What makes a good landlord';
+      h += '<div class="card req-card"><h3 class="req-title">' + esc((reqs[si] || {}).title || defTitle) + '</h3><ul class="checklist">';
+      reqItems.forEach(function (it) { h += '<li>' + esc(it) + '</li>'; });
+      h += '</ul></div>';
+    }
   });
   return h;
 }
@@ -399,6 +491,8 @@ function viewPost(id) {
     + '<p class="date">' + esc(fmtDate(p.date)) + (p.resolved ? ' &nbsp;<span class="pill resolved">Resolved</span>' : '') + '</p>'
     + '<h1>' + esc(p.title) + '</h1>'
     + '<div class="body">' + renderBody(p) + '</div>'
+    + '<div class="cardfoot">' + (p.petition ? '<a class="petition" href="' + esc(p.petition) + '" target="_blank" rel="noopener">Support the petition &rarr;</a>' : '')
+    + voteButtonHtml(p) + '</div>'
     + '</article>';
 }
 function splash(msg, isEditor) {
@@ -423,6 +517,10 @@ function editorHtml() {
     + '<label for="fIntro">Intro paragraph on the home page</label><textarea class="short" id="fIntro">' + esc(ed.intro || '') + '</textarea>'
     + '<label for="fSec1">First section name</label><input type="text" id="fSec1" value="' + esc((ed.sections || [])[0] || 'Tenant issues') + '">'
     + '<label for="fSec2">Second section name</label><input type="text" id="fSec2" value="' + esc((ed.sections || [])[1] || 'Landlord issues') + '">'
+    + '<label for="fReqTitle1">Good tenant list title</label><input type="text" id="fReqTitle1" value="' + esc(((ed.requirements || [])[0] || {}).title || 'What makes a good tenant') + '">'
+    + '<label for="fReqItems1">Good tenant requirements (one per line)</label><textarea class="short" id="fReqItems1">' + esc((((ed.requirements || [])[0] || {}).items || []).join('\n')) + '</textarea>'
+    + '<label for="fReqTitle2">Good landlord list title</label><input type="text" id="fReqTitle2" value="' + esc(((ed.requirements || [])[1] || {}).title || 'What makes a good landlord') + '">'
+    + '<label for="fReqItems2">Good landlord requirements (one per line)</label><textarea class="short" id="fReqItems2">' + esc((((ed.requirements || [])[1] || {}).items || []).join('\n')) + '</textarea>'
     + '</div>';
   h += '<div class="btnrow"><button class="primary" id="addPost">Add a new post</button></div>';
   ed.posts.forEach(function (p, i) {
@@ -437,6 +535,7 @@ function editorHtml() {
       + '<option value="0"' + (postSectionEd(p) === 0 ? ' selected' : '') + '>' + esc((ed.sections || [])[0] || 'Tenant issues') + '</option>'
       + '<option value="1"' + (postSectionEd(p) === 1 ? ' selected' : '') + '>' + esc((ed.sections || [])[1] || 'Landlord issues') + '</option>'
       + '</select>'
+      + '<label>Petition link (optional, must already exist)</label><input type="text" data-f="petition" value="' + esc(p.petition || '') + '" placeholder="https://petition.parliament.uk/...">'
       + '<label>Text</label><textarea data-f="body">' + esc(p.body) + '</textarea>'
       + '<p class="field-note">A blank line starts a new paragraph. Use **bold** for bold. Web addresses become links automatically.</p>'
       + '<div class="btnrow"><button data-act="photo">Add photo</button></div>'
@@ -476,6 +575,14 @@ function collectEdits() {
   ed.intro = document.getElementById('fIntro').value;
   ed.sections = [document.getElementById('fSec1').value.trim() || 'Tenant issues',
                  document.getElementById('fSec2').value.trim() || 'Landlord issues'];
+  function reqPair(titleId, itemsId, defTitle) {
+    return {
+      title: document.getElementById(titleId).value.trim() || defTitle,
+      items: document.getElementById(itemsId).value.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s; })
+    };
+  }
+  ed.requirements = [reqPair('fReqTitle1', 'fReqItems1', 'What makes a good tenant'),
+                     reqPair('fReqTitle2', 'fReqItems2', 'What makes a good landlord')];
   document.querySelectorAll('.post-edit').forEach(function (el) {
     var i = +el.getAttribute('data-i');
     var p = ed.posts[i];
@@ -485,6 +592,7 @@ function collectEdits() {
     p.hidden = el.querySelector('[data-f=hidden]').checked;
     p.section = el.querySelector('[data-f=section]').value === '1' ? 1 : 0;
     p.resolved = el.querySelector('[data-f=resolved]').checked;
+    p.petition = el.querySelector('[data-f=petition]').value.trim();
   });
 }
 function bindEditor() {
@@ -601,12 +709,17 @@ function renderRoute() {
     bindSplash();
     return;
   }
+  if (votesOn() && voteCounts === null && !votesLoading) {
+    votesLoading = true;
+    fetchCounts().then(function () { votesLoading = false; renderRoute(); });
+  }
   if (hash.indexOf('#/p/') === 0) {
     top.innerHTML = shell(viewPost(hash.slice(4)));
   } else {
     top.innerHTML = shell(viewHome());
     bindSearch();
   }
+  bindVotes(top);
   hydratePhotos(top);
   document.title = content.title;
   window.scrollTo(0, 0);
