@@ -128,6 +128,22 @@ span.vote.done { font-size:14px; font-weight:600; color:var(--ok); }
 .pill { font-size:11.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--gold);
   border:1px solid var(--gold-bright); border-radius:999px; padding:2px 10px; }
 .pill.resolved { color:var(--ok); border-color:var(--ok); background:rgba(30,107,79,.07); }
+
+.nav { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+.nav a { color:#fff; text-decoration:none; font-size:14px; font-weight:600; padding:7px 16px; border:1px solid rgba(255,255,255,.4); border-radius:999px; }
+.nav a:hover { background:rgba(255,255,255,.14); }
+.nav a.gold { background:var(--gold-bright); border-color:var(--gold-bright); color:#10202f; }
+.form label { display:block; font-weight:600; font-size:14.5px; margin:16px 0 6px; }
+.form input[type=text], .form input[type=email], .form input[type=tel], .form select, .form textarea { width:100%; box-sizing:border-box; padding:11px 13px; font:inherit; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.form textarea { min-height:100px; }
+.form .chk { display:flex; gap:10px; align-items:flex-start; font-weight:400; font-size:14.5px; }
+.form .chk input { margin-top:5px; }
+.form button { margin-top:20px; background:var(--navy); color:#fff; border:0; border-radius:999px; padding:12px 28px; font:inherit; font-weight:600; cursor:pointer; }
+.form button:disabled { opacity:.6; }
+.fmsg { margin-top:14px; font-weight:600; }
+.fmsg.bad { color:#a02525; } .fmsg.ok { color:#1f7a45; }
+.smallprint { font-size:13.5px; color:var(--soft); }
+.foot a { margin-left:14px; }
 </style>
 </head>
 <body>
@@ -148,8 +164,8 @@ var PHOTO_DIR = '/landlord-site/photos';
 var PUBLIC_URL = null; // when set to a shared content URL, the page is publicly viewable
 /* Voting: free Supabase project (Postgres + REST). Anonymous visitors may insert
    one vote row and read counts; nothing else. VOTE_URL null = voting off. */
-var VOTE_URL = null;   // e.g. 'https://xyz.supabase.co'
-var VOTE_KEY = null;   // anon public key (safe to expose; access rules limit it to votes)
+var VOTE_URL = 'https://xwywzfqtkpyodnqymrrm.supabase.co';   // e.g. 'https://xyz.supabase.co'
+var VOTE_KEY = 'sb_publishable_8DZI_JX01KEZULVLSXrcdg_6S7wicQ2';   // anon public key (safe to expose; access rules limit it to votes)
 var VOTE_TABLE = 'votes';
 
 var Dbx = (function () {
@@ -412,10 +428,48 @@ function shell(inner) {
     + '<header class="band"><div class="inner brand"><div class="btext">'
     + '<h1><a href="#/" style="color:#fff;text-decoration:none">' + esc(t.title) + '</a></h1>'
     + (t.tagline ? '<p class="tag">' + esc(t.tagline) + '</p>' : '')
-    + '</div><img class="logo" src="logo.png?v=2" alt=""></div></header>'
+    + '</div><img class="logo" src="logo.png?v=2" alt=""></div>'
+    + '<div class="inner" style="padding-top:0"><nav class="nav"><a href="#/">Home</a><a href="#/join" class="gold">Register</a><a href="https://wa.me/447547404279" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+447547404279">Call 07547 404279</a></nav></div></header>'
     + '<div class="wrap">' + inner + '</div>'
     + '<footer class="foot"><span>' + (content && content.updated ? 'Last updated ' + fmtDate(content.updated) : '') + '</span>'
-    + '<span><a href="#/edit">Edit page</a></span></footer>';
+    + '<span><a href="#/join">Register</a><a href="#/privacy">Privacy</a><a href="#/edit">Edit page</a></span></footer>';
+}
+
+function viewJoin() {
+  return '<a class="back" href="#/">&larr; Back</a><div class="card article form"><h1>Register</h1>'
+    + '<p class="excerpt">Tell us who you are so we can keep you in touch. Landlords and tenants are both welcome.</p>'
+    + '<label for="jName">Your name</label><input type="text" id="jName" maxlength="120" autocomplete="name">'
+    + '<label for="jEmail">Email address</label><input type="email" id="jEmail" maxlength="254" autocomplete="email">'
+    + '<label for="jRole">I am a</label><select id="jRole"><option value="tenant">Tenant</option><option value="landlord">Landlord</option><option value="both">Both</option></select>'
+    + '<label for="jPhone">Phone or WhatsApp number (optional)</label><input type="tel" id="jPhone" maxlength="40" autocomplete="tel">'
+    + '<label for="jDetails">Anything you would like to tell us (optional)</label><textarea id="jDetails" maxlength="1000"></textarea>'
+    + '<label class="chk"><input type="checkbox" id="jConsent"><span>I agree to Landlord Matters storing these details to contact me about this site. I can ask for them to be removed at any time. <a href="#/privacy">Privacy notice</a></span></label>'
+    + '<button id="jSend" type="button">Register</button><div id="jMsg" class="fmsg"></div></div>';
+}
+function viewPrivacy() {
+  return '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Privacy notice</h1><div class="body">'
+    + '<p>When you register, we store the name, email address, role, phone number and message you give us. We use them only to contact you about Landlord Matters.</p>'
+    + '<p>We do not sell or share your details. They are held in a private database that only the site owner can read.</p>'
+    + '<p>You can ask to see or remove your details at any time by messaging 07547 404279.</p></div></div>';
+}
+function bindJoin() {
+  var b = document.getElementById('jSend'); if (!b) return;
+  b.onclick = function () {
+    var m = document.getElementById('jMsg');
+    function v(id) { return document.getElementById(id).value.trim(); }
+    var email = v('jEmail');
+    m.className = 'fmsg bad';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { m.textContent = 'Please enter a valid email address.'; return; }
+    if (!document.getElementById('jConsent').checked) { m.textContent = 'Please tick the box to agree.'; return; }
+    b.disabled = true;
+    fetch(VOTE_URL + '/rest/v1/signups', { method: 'POST',
+      headers: { apikey: VOTE_KEY, Authorization: 'Bearer ' + VOTE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ email: email, role: v('jRole'), name: v('jName') || null, phone: v('jPhone') || null, details: v('jDetails') || null, consent: true })
+    }).then(function (r) {
+      if (r.ok) { m.className = 'fmsg ok'; m.textContent = 'Thank you. You are registered.'; }
+      else { m.textContent = 'Sorry, that did not work. Please try again.'; b.disabled = false; }
+    }).catch(function () { m.textContent = 'Sorry, that did not work. Please try again.'; b.disabled = false; });
+  };
 }
 function sectionNames() {
   var s = (content && content.sections) || [];
@@ -713,7 +767,11 @@ function renderRoute() {
     votesLoading = true;
     fetchCounts().then(function () { votesLoading = false; renderRoute(); });
   }
-  if (hash.indexOf('#/p/') === 0) {
+  if (hash === '#/join') {
+    top.innerHTML = shell(viewJoin()); bindJoin();
+  } else if (hash === '#/privacy') {
+    top.innerHTML = shell(viewPrivacy());
+  } else if (hash.indexOf('#/p/') === 0) {
     top.innerHTML = shell(viewPost(hash.slice(4)));
   } else {
     top.innerHTML = shell(viewHome());
