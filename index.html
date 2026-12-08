@@ -447,8 +447,7 @@ function viewJoin() {
 var demoIssues = [
   { id:'landlord-database', title:'Landlord database', detail:'The proposed landlord database is rushed, inefficient, costly and inappropriate, and may not identify bad landlords.' },
   { id:'tenant-affordability', title:'Tenant affordability and LHA', detail:'The government’s refusal to increase Local Housing Allowance has left many vulnerable tenants very poor.' },
-  { id:'policy-checks', title:'Placeholder campaign topic', detail:'Placeholder only. Replace with an issue Tim provides.' },
-  { id:'good-outcomes', title:'Placeholder campaign topic', detail:'Placeholder only. Replace with an issue Tim provides.' }
+  { id:'damp-mould', title:'Damp and mould, the truth', detail:'A place to share concerns and experiences about damp and mould in rented homes.' }
 ];
 function readDemoState() {
   try { return JSON.parse(sessionStorage.getItem('lm_demo_issues') || '{}') || {}; }
@@ -463,19 +462,25 @@ function readDemoVotes() {
   catch (e) { return {}; }
 }
 function viewBiggestIssues() {
-  var state = readDemoState(), owner = Dbx.isConnected();
-  var member = demoMember(), myVotes = readDemoVotes();
-  var h = '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Biggest issues and campaigns</h1><p class="excerpt">Prototype only. Email and note are not saved. Registration and votes stay in this browser tab. Counts do not include other visitors, and closing the tab clears the demo.</p></div>';
+  var h = '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Biggest issues and campaigns</h1><p class="excerpt">Choose an issue to read it and vote. This prototype keeps registration and votes in this browser tab only.</p><ol class="issue-list">';
   demoIssues.forEach(function (it) {
-    var row = state[it.id] || {}, solved = !!row.solved;
-    h += '<div class="card issue-demo"><h2>' + esc(it.title) + (solved ? ' <span class="pill resolved">Solved</span>' : '') + '</h2><p class="excerpt">' + esc(it.detail) + '</p><p><strong>' + (Number(row.votes) || 0) + '</strong> votes in this tab</p>';
-    if (!member) h += '<a class="button" href="#/join">Register to vote</a>';
-    else if (myVotes[it.id]) h += '<span class="vote done">✓ Voted in this session</span>';
-    else if (!solved) h += '<button type="button" data-demo-vote="' + esc(it.id) + '">Vote</button>';
-    if (owner) h += '<button type="button" data-demo-solve="' + esc(it.id) + '">' + (solved ? 'Mark unsolved' : 'Mark solved') + '</button>';
-    h += '</div>';
+    h += '<li><a href="#/issue/' + encodeURIComponent(it.id) + '">' + esc(it.title) + '</a></li>';
   });
-  if (!owner) h += '<p class="status">Only the site owner can change the solved state after connecting Dropbox.</p>';
+  h += '</ol></div>';
+  return h;
+}
+function viewDemoIssue(id) {
+  var it = demoIssues.filter(function (x) { return x.id === id; })[0];
+  if (!it) return '<a class="back" href="#/biggest-issues">&larr; Back to issues</a><p class="status">Issue not found.</p>';
+  var state = readDemoState(), votes = readDemoVotes(), row = state[it.id] || {}, member = demoMember(), solved = !!row.solved;
+  var h = '<a class="back" href="#/biggest-issues">&larr; Back to issues</a><article class="card article"><p class="date">Issue ' + (demoIssues.indexOf(it) + 1) + ' of ' + demoIssues.length + '</p><h1>' + esc(it.title) + '</h1><p class="excerpt">' + esc(it.detail) + '</p>';
+  h += '<p><strong>' + (Number(row.votes) || 0) + '</strong> votes in this tab</p>';
+  if (solved) h += '<span class="pill resolved">Solved</span>';
+  else if (!member) h += '<a class="button" href="#/join">Register to vote</a>';
+  else if (votes[it.id]) h += '<span class="vote done">✓ Voted in this session</span>';
+  else h += '<button type="button" data-demo-vote="' + esc(it.id) + '">Vote</button>';
+  if (Dbx.isConnected()) h += '<button type="button" data-demo-solve="' + esc(it.id) + '">' + (solved ? 'Mark unsolved' : 'Mark solved') + '</button>';
+  h += '<p class="status">One demo vote per issue in this browser tab. It is not a real person-level vote limit.</p></article>';
   return h;
 }
 function bindDemoIssues(rootEl) {
@@ -553,6 +558,9 @@ function viewHome() {
     return (p.title || '').toLowerCase().indexOf(q) !== -1 || (p.body || '').toLowerCase().indexOf(q) !== -1;
   }) : all;
   var h = '<section class="card" id="purpose"><h2>About Landlord Matters</h2><p class="excerpt">Where decent tenants and good landlords thrive. Landlord Matters works for fairness for landlords and tenants, checks that policy is followed, and supports the best outcomes for everyone.</p></section>';
+  h += '<section class="card"><h2>Biggest issues</h2><ol class="issue-list">';
+  demoIssues.forEach(function (it) { h += '<li><a href="#/issue/' + encodeURIComponent(it.id) + '">' + esc(it.title) + '</a></li>'; });
+  h += '</ol></section>';
   h += content.intro ? '<p class="intro">' + inline(content.intro) + '</p>' : '';
   h += '<div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="#55616b" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg><input type="text" id="q" placeholder="Search all posts…" value="' + esc(sessionStorage.getItem('site_q') || '') + '"></div>';
   if (!all.length) h += '<div class="card"><p class="status">No posts yet.</p></div>';
@@ -834,6 +842,8 @@ function renderRoute() {
     top.innerHTML = shell(viewPrivacy());
   } else if (hash === '#/biggest-issues') {
     top.innerHTML = shell(viewBiggestIssues());
+  } else if (hash.indexOf('#/issue/') === 0) {
+    top.innerHTML = shell(viewDemoIssue(decodeURIComponent(hash.slice(8))));
     bindDemoIssues(top);
   } else if (hash.indexOf('#/p/') === 0) {
     top.innerHTML = shell(viewPost(hash.slice(4)));
