@@ -471,9 +471,9 @@ function viewBiggestIssues() {
 }
 function viewDemoIssue(id) {
   var it = demoIssues.filter(function (x) { return x.id === id; })[0];
-  if (!it) return '<a class="back" href="#/biggest-issues">&larr; Back to issues</a><p class="status">Issue not found.</p>';
+  if (!it) return '<a class="back" href="#/">&larr; Back to issues</a><p class="status">Issue not found.</p>';
   var state = readDemoState(), votes = readDemoVotes(), row = state[it.id] || {}, member = demoMember(), solved = !!row.solved;
-  var h = '<a class="back" href="#/biggest-issues">&larr; Back to issues</a><article class="card article"><p class="date">Issue ' + (demoIssues.indexOf(it) + 1) + ' of ' + demoIssues.length + '</p><h1>' + esc(it.title) + '</h1><p class="excerpt">' + esc(it.detail) + '</p>';
+  var h = '<a class="back" href="#/">&larr; Back to issues</a><article class="card article"><p class="date">Issue ' + (demoIssues.indexOf(it) + 1) + ' of ' + demoIssues.length + '</p><h1>' + esc(it.title) + '</h1><p class="excerpt">' + esc(it.detail) + '</p>';
   h += '<p><strong>' + (Number(row.votes) || 0) + '</strong> votes in this tab</p>';
   if (solved) h += '<span class="pill resolved">Solved</span>';
   else if (!member) h += '<a class="button" href="#/join">Register to vote</a>';
