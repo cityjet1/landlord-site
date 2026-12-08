@@ -497,10 +497,10 @@ function viewDemoIssue(id) {
     h += '<label for="argText">Type an argument (max 300 characters)</label><textarea id="argText" class="arg-type" maxlength="300" placeholder="Share a short argument..."></textarea><div id="argCount" class="status">0 / 300</div>';
     h += '<div class="arg-row"><button type="button" disabled>Post typed argument (demo only)</button><span class="status">Nothing will be recorded.</span></div>';
     h += '<div class="arg-row"><button type="button" class="arg-record" id="argRecord">Start voice recording</button><span class="status" id="argTimer">20 seconds maximum</span></div>';
-    h += '<div class="arg-row"><button type="button" disabled class="arg-play">▶ Play sample recording</button><span class="status">Example only, no real voice clip exists.</span></div>';
+    h += '<div class="arg-row"><button type="button" class="arg-play" data-demo-play>▶ Play (mock)</button><span class="status" data-play-status>Example only, no real voice clip exists.</span></div>';
   }
   h += '<h2 style="margin-top:20px">Summary of arguments</h2><div class="arg-summary">Prototype placeholder: a real version would transcribe and review submissions, filter false or abusive claims, and show a short summary. Automated filtering can be wrong. Tim would need a way to remove items.</div>';
-  h += '<h2 style="margin-top:20px">Arguments</h2><ul class="arg-list"><li><strong>Example typed argument</strong><br><span class="status">Placeholder example. Not submitted by a visitor.</span></li><li><strong>Example voice argument</strong><br><button type="button" disabled class="arg-play">▶ Play sample</button> <span class="status">Placeholder only.</span></li></ul>';
+  h += '<h2 style="margin-top:20px">Arguments</h2><ul class="arg-list"><li><strong>Example typed argument</strong><br><span class="status">Placeholder example. Not submitted by a visitor.</span></li><li><strong>Example voice argument</strong><br><button type="button" class="arg-play" data-demo-play>▶ Play (mock)</button> <span class="status" data-play-status>Placeholder only, no audio saved.</span></li></ul>';
   h += '<p class="status">One demo vote per issue in this browser tab. It is not a real person-level vote limit.</p></section></article>';
   return h;
 }
@@ -508,6 +508,7 @@ function bindDemoIssues(rootEl) {
   var text = document.getElementById('argText'), count = document.getElementById('argCount');
   if (text && count) text.addEventListener('input', function () { count.textContent = text.value.length + ' / 300'; });
   var rec = document.getElementById('argRecord'), timer = document.getElementById('argTimer');
+  rootEl.querySelectorAll('[data-demo-play]').forEach(function (btn) { btn.onclick = function () { var status = btn.parentElement.querySelector('[data-play-status]'); if (status) status.textContent = 'Prototype only: no audio is stored to play.'; }; });
   if (rec && timer) rec.onclick = function () {
     var remaining = 20; rec.disabled = true; rec.textContent = 'Recording demo...'; timer.textContent = remaining + ' seconds remaining';
     var id = window.setInterval(function () {
