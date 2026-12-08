@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316324f'/%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='none' stroke='%23c8a24b' stroke-width='2.5'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='27' font-weight='700' fill='%23ffffff' text-anchor='middle'%3ELM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<title>Landlord Matters</title>
+<style>
+:root {
+  --navy:#16324f; --navy-dark:#0e2236; --gold:#9a6b1f; --gold-bright:#c8a24b;
+  --ink:#1f272e; --soft:#55616b; --line:#e2e7ec; --bg:#f3f5f7; --card:#ffffff; --ok:#1e6b4f;
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; font-family:var(--sans); background:var(--bg); color:var(--ink); line-height:1.6; font-size:16.5px; }
+a { color:var(--navy); }
+::selection { background:rgba(200,162,75,.28); }
+.band { background:linear-gradient(155deg, var(--navy) 0%, var(--navy-dark) 100%); color:#fff;
+  border-bottom:3px solid var(--gold-bright); }
+.band .inner { max-width:720px; margin:0 auto; padding:48px 22px 42px; }
+.band h1 { margin:0 0 8px; font-family:var(--serif); font-size:38px; line-height:1.12; font-weight:600; letter-spacing:0.2px; }
+.band h1 a { color:#fff; text-decoration:none; }
+.band .tag { margin:0; font-family:var(--serif); font-style:italic; font-size:17.5px; color:#c3d2e0; font-weight:400; }
+.brand { display:flex; flex-direction:column; align-items:center; gap:22px; text-align:center; }
+.brand .btext { min-width:0; }
+.brand .logo { width:min(430px,94%); height:auto; border-radius:10px; border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 6px 18px rgba(0,0,0,.38); flex:none; display:block; background:#fff; }
+@media (max-width:600px) {
+  .brand { gap:16px; }
+  .band .inner { padding:34px 20px 30px; }
+  .band h1 { font-size:29px; }
+  .brand .logo { width:min(300px,100%); }
+}
+.wrap { max-width:720px; margin:0 auto; padding:30px 22px 76px; }
+.intro { font-family:var(--serif); font-size:19px; line-height:1.6; color:#3d4850;
+  border-left:3px solid var(--gold-bright); padding:2px 0 2px 16px; margin:4px 0 20px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px 26px;
+  margin:18px 0; box-shadow:0 1px 2px rgba(16,42,67,.05), 0 10px 28px rgba(16,42,67,.06); }
+.post-card { transition:box-shadow .18s ease, transform .18s ease; }
+.post-card:hover { transform:translateY(-2px); box-shadow:0 2px 4px rgba(16,42,67,.06), 0 16px 36px rgba(16,42,67,.10); }
+.post-card h2 { margin:0 0 6px; font-family:var(--serif); font-size:23px; font-weight:600; line-height:1.28; }
+.post-card h2 a { text-decoration:none; color:var(--ink); }
+.post-card h2 a:hover { color:var(--navy); }
+.date { font-size:12.5px; color:var(--gold); text-transform:uppercase; letter-spacing:1.4px; font-weight:700; margin:0 0 10px; }
+.excerpt { color:var(--soft); margin:6px 0 0; font-size:15.5px; }
+.read { display:inline-block; margin-top:12px; font-size:14.5px; font-weight:600; color:var(--navy); text-decoration:none; }
+.read:hover { color:var(--gold); }
+.article h1 { font-family:var(--serif); font-size:33px; font-weight:600; line-height:1.22; margin:8px 0 6px; letter-spacing:0; }
+.article .body { margin-top:16px; font-size:17px; }
+.article .body p { margin:0 0 16px; }
+figure { margin:20px 0; }
+figure img { width:100%; height:auto; border-radius:10px; border:1px solid var(--line); display:block; }
+figcaption { font-size:13.5px; color:var(--soft); margin-top:8px; }
+.back { display:inline-block; margin:4px 0 8px; font-size:14.5px; text-decoration:none; color:var(--navy); font-weight:600; }
+.back:hover { color:var(--gold); }
+button { font-family:var(--sans); font-size:14.5px; font-weight:600; border-radius:999px; border:1px solid #c2ccd4; background:#fff;
+  color:var(--ink); padding:10px 20px; cursor:pointer; transition:background .15s ease, box-shadow .15s ease, border-color .15s ease; }
+button:hover:not(:disabled) { border-color:#9fb0bd; box-shadow:0 2px 8px rgba(16,42,67,.10); }
+button.primary { background:var(--navy); border-color:var(--navy); color:#fff; }
+button.primary:hover:not(:disabled) { background:var(--navy-dark); border-color:var(--navy-dark); }
+button.danger { color:#8a2d1d; border-color:#d9b3ab; }
+button:disabled { opacity:.45; cursor:default; }
+.btnrow { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px; }
+.splash { text-align:center; padding:44px 28px; }
+.splash h2 { margin:0 0 10px; font-family:var(--serif); font-size:24px; font-weight:600; }
+.splash p { color:var(--soft); max-width:460px; margin:8px auto 20px; font-size:15.5px; }
+.status { font-size:14px; color:var(--soft); margin:10px 0; }
+.status.err { color:#8a2d1d; }
+.status.ok { color:var(--ok); }
+.foot { max-width:720px; margin:0 auto; padding:20px 22px 44px; color:var(--soft); font-size:13px;
+  display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; border-top:1px solid var(--line); }
+.foot a { color:var(--soft); font-weight:600; text-decoration:none; }
+.foot a:hover { color:var(--navy); }
+/* editor */
+.editbar { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.96); backdrop-filter:blur(4px);
+  border-bottom:1px solid var(--line); padding:10px 0; box-shadow:0 2px 10px rgba(16,42,67,.05); }
+.editbar .inner { max-width:720px; margin:0 auto; padding:0 22px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.editbar .t { font-weight:700; font-size:15px; margin-right:auto; }
+label { display:block; font-size:13px; font-weight:700; letter-spacing:.3px; color:var(--soft); margin:16px 0 5px; }
+input[type=text], input[type=date], textarea { width:100%; font-family:var(--sans); font-size:15.5px;
+  padding:10px 12px; border:1px solid #c3ccd4; border-radius:10px; background:#fff; color:var(--ink);
+  transition:border-color .15s ease, box-shadow .15s ease; }
+input[type=text]:focus, input[type=date]:focus, textarea:focus, .searchbox input:focus {
+  border-color:var(--navy); box-shadow:0 0 0 3px rgba(22,50,79,.14); outline:none; }
+textarea { min-height:220px; line-height:1.55; resize:vertical; }
+textarea.short { min-height:70px; }
+.field-note { font-size:12.5px; color:var(--soft); margin:5px 0 0; }
+.post-edit { border:1px solid var(--line); border-radius:14px; background:#fff; padding:16px 18px; margin:16px 0;
+  box-shadow:0 1px 2px rgba(16,42,67,.05); }
+.post-edit .head { display:flex; align-items:center; gap:8px; }
+.post-edit .head .n { font-weight:700; font-size:15px; margin-right:auto; }
+.post-edit .head button { padding:7px 14px; font-size:13.5px; }
+.thumb { display:flex; align-items:center; gap:10px; border-top:1px dashed var(--line); padding:10px 0; }
+.thumb img { width:84px; height:60px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+.thumb .cap { font-size:13px; color:var(--soft); margin-right:auto; }
+.chk { display:flex; gap:8px; align-items:center; margin-top:14px; font-size:14.5px; }
+.chk input { width:18px; height:18px; }
+.hidden { display:none; }
+.searchbox { margin:6px 0 4px; position:relative; }
+.searchbox svg { position:absolute; left:14px; top:50%; transform:translateY(-50%); width:17px; height:17px; }
+.searchbox input { width:100%; font-family:var(--sans); font-size:15.5px; padding:11px 14px 11px 42px;
+  border:1px solid #c3ccd4; border-radius:999px; background:#fff; color:var(--ink);
+  transition:border-color .15s ease, box-shadow .15s ease; }
+.section-head { font-family:var(--serif); font-size:21px; font-weight:600; color:var(--navy);
+  margin:30px 0 2px; padding-bottom:8px; border-bottom:2px solid var(--gold-bright); }
+select { width:100%; font-family:var(--sans); font-size:15.5px; padding:10px 12px;
+  border:1px solid #c3ccd4; border-radius:10px; background:#fff; color:var(--ink); }
+select:focus { border-color:var(--navy); box-shadow:0 0 0 3px rgba(22,50,79,.14); outline:none; }
+.req-card { border-left:4px solid var(--gold-bright); }
+.req-title { margin:0 0 6px; font-family:var(--serif); font-size:20px; font-weight:600; color:var(--navy); }
+.checklist { list-style:none; padding:0; margin:8px 0 0; }
+.checklist li { position:relative; padding-left:28px; margin:9px 0; font-size:16px; }
+.checklist li:before { content:"\2713"; position:absolute; left:2px; color:var(--ok); font-weight:700; }
+.cardfoot { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; margin-top:14px; }
+.cardfoot .read { margin-top:0; }
+a.petition { display:inline-block; font-size:14px; font-weight:600; color:var(--gold); text-decoration:none;
+  border:1.5px solid var(--gold-bright); border-radius:999px; padding:7px 16px; }
+a.petition:hover { background:rgba(200,162,75,.12); }
+button.vote { font-size:14px; padding:7px 16px; border-color:#d9b3ab; color:#a4341f; }
+button.vote:hover:not(:disabled) { background:#fdf3f1; }
+span.vote.done { font-size:14px; font-weight:600; color:var(--ok); }
+.noresult { color:var(--soft); font-size:15px; margin:16px 0; }
+.pill { font-size:11.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--gold);
+  border:1px solid var(--gold-bright); border-radius:999px; padding:2px 10px; }
+.pill.resolved { color:var(--ok); border-color:var(--ok); background:rgba(30,107,79,.07); }
+
+.nav { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+.nav a { color:#fff; text-decoration:none; font-size:14px; font-weight:600; padding:7px 16px; border:1px solid rgba(255,255,255,.4); border-radius:999px; }
+.nav a:hover { background:rgba(255,255,255,.14); }
+.nav a.gold { background:var(--gold-bright); border-color:var(--gold-bright); color:#10202f; }
+.form label { display:block; font-weight:600; font-size:14.5px; margin:16px 0 6px; }
+.form input[type=text], .form input[type=email], .form input[type=tel], .form select, .form textarea { width:100%; box-sizing:border-box; padding:11px 13px; font:inherit; border:1px solid var(--line); border-radius:10px; background:#fff; }
+.form textarea { min-height:100px; }
+.form .chk { display:flex; gap:10px; align-items:flex-start; font-weight:400; font-size:14.5px; }
+.form .chk input { margin-top:5px; }
+.form button { margin-top:20px; background:var(--navy); color:#fff; border:0; border-radius:999px; padding:12px 28px; font:inherit; font-weight:600; cursor:pointer; }
+.form button:disabled { opacity:.6; }
+.fmsg { margin-top:14px; font-weight:600; }
+.fmsg.bad { color:#a02525; } .fmsg.ok { color:#1f7a45; }
+.smallprint { font-size:13.5px; color:var(--soft); }
+.foot a { margin-left:14px; }
+</style>
+</head>
+<body>
+<div id="top"></div>
+<script>
+"use strict";
+/* =========================================================================
+   Landlord Matters - single-file website with a built-in editor.
+   Viewing and editing need a Dropbox connection (private draft stage).
+   Content lives in the owner's Dropbox app folder as JSON; photos beside it.
+   The Dropbox module below mirrors the property-renewals app: PKCE online
+   flow, token in page memory only, rev-pinned writes, URL scrubbed on return.
+   ========================================================================= */
+var APP_KEY = 'zcbbiafvvnsfsj9'; // public client id of the existing Dropbox app, not a secret
+var REDIRECT = window.location.origin + window.location.pathname;
+var CONTENT_PATH = '/landlord-site/content.json';
+var PHOTO_DIR = '/landlord-site/photos';
+var PUBLIC_URL = null; // when set to a shared content URL, the page is publicly viewable
+/* Voting: free Supabase project (Postgres + REST). Anonymous visitors may insert
+   one vote row and read counts; nothing else. VOTE_URL null = voting off. */
+var VOTE_URL = 'https://xwywzfqtkpyodnqymrrm.supabase.co';   // e.g. 'https://xyz.supabase.co'
+var VOTE_KEY = 'sb_publishable_8DZI_JX01KEZULVLSXrcdg_6S7wicQ2';   // anon public key (safe to expose; access rules limit it to votes)
+var VOTE_TABLE = 'votes';
+
+var Dbx = (function () {
+  var token = null, accountName = null;
+  function b64url(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function randomString(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); }
+  function sha256(text) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (d) { return b64url(new Uint8Array(d)); });
+  }
+  function isConnected() { return !!token; }
+  function connectedAs() { return accountName; }
+  function connect() {
+    var verifier = randomString(64), state = randomString(24);
+    return sha256(verifier).then(function (challenge) {
+      sessionStorage.setItem('dbx_pkce', JSON.stringify({ verifier: verifier, state: state, t: Date.now() }));
+      sessionStorage.setItem('site_return_hash', window.location.hash || '#/');
+      var url = 'https://www.dropbox.com/oauth2/authorize?client_id=' + APP_KEY
+        + '&redirect_uri=' + encodeURIComponent(REDIRECT)
+        + '&response_type=code&code_challenge_method=S256&code_challenge=' + challenge
+        + '&state=' + encodeURIComponent(state) + '&token_access_type=online';
+      window.location.assign(url);
+    });
+  }
+  function handleReturn(onConnected, onError) {
+    var params = new URLSearchParams(window.location.search);
+    var code = params.get('code'), state = params.get('state'), err = params.get('error');
+    if (!code && !err) return 'idle';
+    history.replaceState(null, '', REDIRECT + (sessionStorage.getItem('site_return_hash') || ''));
+    sessionStorage.removeItem('site_return_hash');
+    if (err) { sessionStorage.removeItem('dbx_pkce'); onError('Dropbox sign-in was cancelled or failed (' + err + ').'); return 'returned'; }
+    var stored = null;
+    try { stored = JSON.parse(sessionStorage.getItem('dbx_pkce') || 'null'); } catch (e) { }
+    sessionStorage.removeItem('dbx_pkce');
+    if (!stored || stored.state !== state || Date.now() - stored.t > 15 * 60 * 1000) {
+      onError('Sign-in check failed. Please tap Connect again.'); return 'returned';
+    }
+    var body = new URLSearchParams({
+      grant_type: 'authorization_code', code: code, redirect_uri: REDIRECT,
+      code_verifier: stored.verifier, client_id: APP_KEY
+    });
+    fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body: body })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { onError('Could not complete Dropbox sign-in. Please tap Connect again.'); return; }
+        token = res.j.access_token;
+        return fetch('https://api.dropboxapi.com/2/users/get_current_account', {
+          method: 'POST', headers: { Authorization: 'Bearer ' + token }
+        }).then(function (r) { return r.json(); }).then(function (acct) {
+          accountName = acct && acct.name ? acct.name.display_name : null;
+          onConnected(accountName);
+        });
+      })
+      .catch(function () { onError('Network error completing Dropbox sign-in.'); });
+    return 'returned';
+  }
+  function download(path) {
+    return fetch('https://content.dropboxapi.com/2/files/download', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Dropbox-API-Arg': JSON.stringify({ path: path }) }
+    }).then(function (r) {
+      if (r.status === 409) return { status: 'missing' };
+      if (!r.ok) return { status: 'error', message: 'download failed (' + r.status + ')' };
+      var meta = {};
+      try { meta = JSON.parse(r.headers.get('Dropbox-API-Result') || '{}'); } catch (e) { }
+      return r.text().then(function (text) { return { status: 'ok', rev: meta.rev || '', text: text }; });
+    });
+  }
+  function upload(path, bodyText, rev) {
+    var mode = rev ? { '.tag': 'update', update: rev } : 'overwrite';
+    if (path === CONTENT_PATH) mode = rev ? { '.tag': 'update', update: rev } : 'add';
+    return fetch('https://content.dropboxapi.com/2/files/upload', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Dropbox-API-Arg': JSON.stringify({ path: path, mode: mode, mute: true }),
+        'Content-Type': 'application/octet-stream'
+      },
+      body: bodyText
+    }).then(function (r) {
+      if (r.status === 409) return { status: 'conflict' };
+      if (!r.ok) return { status: 'error', message: 'upload failed (' + r.status + ')' };
+      return r.json().then(function (j) { return { status: 'ok', rev: j.rev || '', path: (j.path_display || path) }; });
+    });
+  }
+  function tempLink(path) {
+    return fetch('https://api.dropboxapi.com/2/files/get_temporary_link', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: path })
+    }).then(function (r) { return r.json(); })
+      .then(function (j) { return j && j.link ? j.link : null; })
+      .catch(function () { return null; });
+  }
+  return {
+    connect: connect, handleReturn: handleReturn, isConnected: isConnected, connectedAs: connectedAs,
+    download: download, upload: upload, tempLink: tempLink
+  };
+})();
+
+/* ---------------- state ---------------- */
+var content = null;      // { title, tagline, intro, updated, posts:[] }
+var contentRev = null;
+var photoUrlCache = {};  // path -> temporary link
+var ed = null;           // editor working copy
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function fmtDate(iso) {
+  if (!iso) return '';
+  var d = new Date(iso + 'T00:00:00');
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function todayIso() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function seedContent() {
+  return {
+    title: 'Landlord Matters',
+    tagline: 'Notes, letters and campaign material from a private landlord',
+    intro: 'This page is a voice for landlords and tenants. Most landlords are ordinary people providing good homes, and most tenants look after them well. Here I share letters, research and campaign notes arguing for fair play on both sides: rules that protect good tenants without punishing good landlords.',
+    updated: todayIso(),
+    posts: [{
+      id: uid(),
+      title: 'Welcome',
+      date: todayIso(),
+      body: 'This is your first post. To change it, tap "Edit page" at the bottom, connect Dropbox, and rewrite this text.\n\nYou can add more posts, photos and change the page title whenever you like.',
+      photos: [],
+      hidden: false
+    }]
+  };
+}
+function photosById(post) {
+  var m = {};
+  (post.photos || []).forEach(function (p) { m[p.id] = p; });
+  return m;
+}
+function inline(text) {
+  var s = esc(text);
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(https?:\/\/[^\s<]+)/g, function (u) { return '<a href="' + u + '">' + u + '</a>'; });
+  return s;
+}
+/* body blocks: blank-line separated. A line [photo:ID] renders that photo. */
+function renderBody(post) {
+  var byId = photosById(post);
+  var blocks = String(post.body || '').split(/\n\s*\n/);
+  var out = [];
+  blocks.forEach(function (b) {
+    var lines = b.split('\n');
+    var buf = [];
+    function flush() {
+      if (buf.length) { out.push('<p>' + buf.map(inline).join('<br>') + '</p>'); buf = []; }
+    }
+    lines.forEach(function (ln) {
+      var m = ln.match(/^\s*\[photo:([^\]\s]+)\]\s*$/);
+      if (m) {
+        flush();
+        var ph = byId[m[1]];
+        if (ph) {
+          out.push('<figure><img data-phpath="' + esc(ph.path) + '" src="" alt="' + esc(ph.caption || post.title) + '">'
+            + (ph.caption ? '<figcaption>' + esc(ph.caption) + '</figcaption>' : '') + '</figure>');
+        }
+      } else if (ln.trim() !== '') {
+        buf.push(ln);
+      }
+    });
+    flush();
+  });
+  return out.join('\n');
+}
+function excerpt(post) {
+  var first = String(post.body || '').split(/\n\s*\n/)[0].replace(/\[photo:[^\]]+\]/g, '').trim();
+  if (first.length > 180) first = first.slice(0, 180).replace(/\s+\S*$/, '') + '…';
+  return first;
+}
+
+/* ---------------- photo loading (viewer, connected mode) ---------------- */
+function hydratePhotos(rootEl) {
+  var imgs = rootEl.querySelectorAll('img[data-phpath]');
+  imgs.forEach(function (img) {
+    var path = img.getAttribute('data-phpath');
+    if (!path) return;
+    if (photoUrlCache[path]) { img.src = photoUrlCache[path]; return; }
+    Dbx.tempLink(path).then(function (url) {
+      if (url) { photoUrlCache[path] = url; img.src = url; }
+      else img.closest('figure').style.display = 'none';
+    });
+  });
+}
+
+/* ---------------- voting ---------------- */
+var voteCounts = null; // {post_id: n} once loaded
+var votesLoading = false;
+var myVotes = null;    // {post_id: true} from localStorage
+function loadMyVotes() {
+  if (myVotes) return myVotes;
+  try { myVotes = JSON.parse(localStorage.getItem('lm_votes') || '{}'); } catch (e) { myVotes = {}; }
+  return myVotes;
+}
+function votesOn() { return !!VOTE_URL && !!VOTE_KEY; }
+function fetchCounts() {
+  if (!votesOn()) return Promise.resolve({});
+  return fetch(VOTE_URL + '/rest/v1/' + VOTE_TABLE + '?select=post_id', {
+    headers: { apikey: VOTE_KEY, Authorization: 'Bearer ' + VOTE_KEY }
+  }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+    var c = {};
+    (rows || []).forEach(function (row) { c[row.post_id] = (c[row.post_id] || 0) + 1; });
+    voteCounts = c;
+    return c;
+  }).catch(function () { voteCounts = {}; return {}; });
+}
+function castVote(postId) {
+  loadMyVotes();
+  if (myVotes[postId]) return Promise.resolve(false);
+  return fetch(VOTE_URL + '/rest/v1/' + VOTE_TABLE, {
+    method: 'POST',
+    headers: { apikey: VOTE_KEY, Authorization: 'Bearer ' + VOTE_KEY,
+      'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ post_id: postId })
+  }).then(function (r) {
+    if (!r.ok) return false;
+    myVotes[postId] = true;
+    localStorage.setItem('lm_votes', JSON.stringify(myVotes));
+    voteCounts[postId] = (voteCounts[postId] || 0) + 1;
+    return true;
+  }).catch(function () { return false; });
+}
+function voteButtonHtml(p) {
+  if (!votesOn()) return '';
+  loadMyVotes();
+  var n = (voteCounts && voteCounts[p.id]) || 0;
+  if (myVotes[p.id]) return '<span class="vote done">&#10003; Backed' + (n ? ' &middot; ' + n : '') + '</span>';
+  return '<button class="vote" data-vote="' + p.id + '">&#9829; Back this' + (n ? ' &middot; ' + n : '') + '</button>';
+}
+function bindVotes(rootEl) {
+  rootEl.querySelectorAll('button[data-vote]').forEach(function (btn) {
+    btn.onclick = function () {
+      var id = btn.getAttribute('data-vote');
+      btn.disabled = true;
+      castVote(id).then(function (ok) {
+        if (ok) renderRoute();
+        else btn.disabled = false;
+      });
+    };
+  });
+}
+
+/* ---------------- views ---------------- */
+function shell(inner) {
+  var t = content || { title: 'Landlord Matters', tagline: '', intro: '' };
+  return ''
+    + '<header class="band"><div class="inner brand">'
+    + '<img class="logo" src="logo.png?v=3" alt="Landlord Matters">'
+    + (t.tagline ? '<p class="tag">' + esc(t.tagline) + '</p>' : '')
+    + '</div>'
+    + '<div class="inner" style="padding-top:0"><nav class="nav"><a href="#/">Home</a><a href="#/join" class="gold">Register</a><a href="https://wa.me/447547404279" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+447547404279">Call 07547 404279</a></nav></div></header>'
+    + '<div class="wrap">' + inner + '</div>'
+    + '<footer class="foot"><span>' + (content && content.updated ? 'Last updated ' + fmtDate(content.updated) : '') + '</span>'
+    + '<span><a href="#/join">Register</a><a href="#/privacy">Privacy</a><a href="#/edit">Edit page</a></span></footer>';
+}
+
+function viewJoin() {
+  return '<a class="back" href="#/">&larr; Back</a><div class="card article form"><h1>Register</h1>'
+    + '<p class="excerpt">Tell us who you are so we can keep you in touch. Landlords and tenants are both welcome.</p>'
+    + '<label for="jName">Your name</label><input type="text" id="jName" maxlength="120" autocomplete="name">'
+    + '<label for="jEmail">Email address</label><input type="email" id="jEmail" maxlength="254" autocomplete="email">'
+    + '<label for="jRole">I am a</label><select id="jRole"><option value="tenant">Tenant</option><option value="landlord">Landlord</option><option value="both">Both</option></select>'
+    + '<label for="jPhone">Phone or WhatsApp number (optional)</label><input type="tel" id="jPhone" maxlength="40" autocomplete="tel">'
+    + '<label for="jDetails">Anything you would like to tell us (optional)</label><textarea id="jDetails" maxlength="1000"></textarea>'
+    + '<label class="chk"><input type="checkbox" id="jConsent"><span>I agree to Landlord Matters storing these details to contact me about this site. I can ask for them to be removed at any time. <a href="#/privacy">Privacy notice</a></span></label>'
+    + '<button id="jSend" type="button">Register</button><div id="jMsg" class="fmsg"></div></div>';
+}
+function viewPrivacy() {
+  return '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Privacy notice</h1><div class="body">'
+    + '<p>When you register, we store the name, email address, role, phone number and message you give us. We use them only to contact you about Landlord Matters.</p>'
+    + '<p>We do not sell or share your details. They are held in a private database that only the site owner can read.</p>'
+    + '<p>You can ask to see or remove your details at any time by messaging 07547 404279.</p></div></div>';
+}
+function bindJoin() {
+  var b = document.getElementById('jSend'); if (!b) return;
+  b.onclick = function () {
+    var m = document.getElementById('jMsg');
+    function v(id) { return document.getElementById(id).value.trim(); }
+    var email = v('jEmail');
+    m.className = 'fmsg bad';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { m.textContent = 'Please enter a valid email address.'; return; }
+    if (!document.getElementById('jConsent').checked) { m.textContent = 'Please tick the box to agree.'; return; }
+    b.disabled = true;
+    fetch(VOTE_URL + '/rest/v1/signups', { method: 'POST',
+      headers: { apikey: VOTE_KEY, Authorization: 'Bearer ' + VOTE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ email: email, role: v('jRole'), name: v('jName') || null, phone: v('jPhone') || null, details: v('jDetails') || null, consent: true })
+    }).then(function (r) {
+      if (r.ok) { m.className = 'fmsg ok'; m.textContent = 'Thank you. You are registered.'; }
+      else { m.textContent = 'Sorry, that did not work. Please try again.'; b.disabled = false; }
+    }).catch(function () { m.textContent = 'Sorry, that did not work. Please try again.'; b.disabled = false; });
+  };
+}
+function sectionNames() {
+  var s = (content && content.sections) || [];
+  return [s[0] || 'Tenant issues', s[1] || 'Landlord issues'];
+}
+function postSection(p) { return p.section === 1 ? 1 : 0; }
+function postCard(p) {
+  return '<div class="card post-card">'
+    + '<p class="date">' + esc(fmtDate(p.date)) + (p.resolved ? ' &nbsp;<span class="pill resolved">Resolved</span>' : '') + '</p>'
+    + '<h2><a href="#/p/' + p.id + '">' + esc(p.title) + '</a></h2>'
+    + '<p class="excerpt">' + esc(excerpt(p)) + '</p>'
+    + '<div class="cardfoot"><a class="read" href="#/p/' + p.id + '">Read more &rarr;</a>'
+    + (p.petition ? '<a class="petition" href="' + esc(p.petition) + '" target="_blank" rel="noopener">Support the petition &rarr;</a>' : '')
+    + voteButtonHtml(p) + '</div>'
+    + '</div>';
+}
+function viewHome() {
+  var q = (sessionStorage.getItem('site_q') || '').toLowerCase();
+  var all = (content.posts || []).filter(function (p) { return !p.hidden; })
+    .slice().sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
+  var posts = q ? all.filter(function (p) {
+    return (p.title || '').toLowerCase().indexOf(q) !== -1 || (p.body || '').toLowerCase().indexOf(q) !== -1;
+  }) : all;
+  var h = content.intro ? '<p class="intro">' + inline(content.intro) + '</p>' : '';
+  h += '<div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="#55616b" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg><input type="text" id="q" placeholder="Search all posts…" value="' + esc(sessionStorage.getItem('site_q') || '') + '"></div>';
+  if (!all.length) h += '<div class="card"><p class="status">No posts yet.</p></div>';
+  else if (q && !posts.length) h += '<p class="noresult">Nothing matches that search.</p>';
+  var names = sectionNames();
+  var reqs = content.requirements || [];
+  [0, 1].forEach(function (si) {
+    var group = posts.filter(function (p) { return postSection(p) === si; });
+    var reqItems = ((reqs[si] || {}).items) || [];
+    if (!group.length && !reqItems.length) return;
+    var vc = voteCounts || {};
+    group.sort(function (a, b) {
+      var r = (a.resolved ? 1 : 0) - (b.resolved ? 1 : 0);
+      if (r) return r;
+      var v = (vc[b.id] || 0) - (vc[a.id] || 0);
+      if (v) return v;
+      return (b.date || '').localeCompare(a.date || '');
+    });
+    h += '<h2 class="section-head">' + esc(names[si]) + '</h2>';
+    group.forEach(function (p) { h += postCard(p); });
+    if (reqItems.length) {
+      var defTitle = si === 0 ? 'What makes a good tenant' : 'What makes a good landlord';
+      h += '<div class="card req-card"><h3 class="req-title">' + esc((reqs[si] || {}).title || defTitle) + '</h3><ul class="checklist">';
+      reqItems.forEach(function (it) { h += '<li>' + esc(it) + '</li>'; });
+      h += '</ul></div>';
+    }
+  });
+  return h;
+}
+function bindSearch() {
+  var q = document.getElementById('q');
+  if (!q) return;
+  var t = null;
+  q.addEventListener('input', function () {
+    clearTimeout(t);
+    t = setTimeout(function () {
+      sessionStorage.setItem('site_q', q.value);
+      var pos = q.selectionStart;
+      renderRoute();
+      var q2 = document.getElementById('q');
+      if (q2) { q2.focus(); q2.setSelectionRange(pos, pos); }
+    }, 300);
+  });
+}
+function viewPost(id) {
+  var p = (content.posts || []).filter(function (x) { return x.id === id; })[0];
+  if (!p) return '<p class="status">That post was not found. <a href="#/">Back to the page</a></p>';
+  return '<article class="article">'
+    + '<a class="back" href="#/">&larr; All posts</a>'
+    + '<p class="date">' + esc(fmtDate(p.date)) + (p.resolved ? ' &nbsp;<span class="pill resolved">Resolved</span>' : '') + '</p>'
+    + '<h1>' + esc(p.title) + '</h1>'
+    + '<div class="body">' + renderBody(p) + '</div>'
+    + '<div class="cardfoot">' + (p.petition ? '<a class="petition" href="' + esc(p.petition) + '" target="_blank" rel="noopener">Support the petition &rarr;</a>' : '')
+    + voteButtonHtml(p) + '</div>'
+    + '</article>';
+}
+function splash(msg, isEditor) {
+  return '<div class="card splash">'
+    + '<h2>This is a private page</h2>'
+    + '<p>' + esc(msg) + '</p>'
+    + '<button class="primary" id="connectBtn">Connect Dropbox</button>'
+    + '<p class="status" style="margin-top:14px">Same sign-in as your property jobs app. Nothing is shared until you say so.</p>'
+    + '</div>';
+}
+
+/* ---------------- editor ---------------- */
+function startEditor() {
+  ed = JSON.parse(JSON.stringify(content));
+}
+function postSectionEd(p) { return p.section === 1 ? 1 : 0; }
+function editorHtml() {
+  var h = '<div class="card">'
+    + '<strong>Page settings</strong>'
+    + '<label for="fTitle">Page title</label><input type="text" id="fTitle" value="' + esc(ed.title) + '">'
+    + '<label for="fTag">Tagline (under the title)</label><input type="text" id="fTag" value="' + esc(ed.tagline || '') + '">'
+    + '<label for="fIntro">Intro paragraph on the home page</label><textarea class="short" id="fIntro">' + esc(ed.intro || '') + '</textarea>'
+    + '<label for="fSec1">First section name</label><input type="text" id="fSec1" value="' + esc((ed.sections || [])[0] || 'Tenant issues') + '">'
+    + '<label for="fSec2">Second section name</label><input type="text" id="fSec2" value="' + esc((ed.sections || [])[1] || 'Landlord issues') + '">'
+    + '<label for="fReqTitle1">Good tenant list title</label><input type="text" id="fReqTitle1" value="' + esc(((ed.requirements || [])[0] || {}).title || 'What makes a good tenant') + '">'
+    + '<label for="fReqItems1">Good tenant requirements (one per line)</label><textarea class="short" id="fReqItems1">' + esc((((ed.requirements || [])[0] || {}).items || []).join('\n')) + '</textarea>'
+    + '<label for="fReqTitle2">Good landlord list title</label><input type="text" id="fReqTitle2" value="' + esc(((ed.requirements || [])[1] || {}).title || 'What makes a good landlord') + '">'
+    + '<label for="fReqItems2">Good landlord requirements (one per line)</label><textarea class="short" id="fReqItems2">' + esc((((ed.requirements || [])[1] || {}).items || []).join('\n')) + '</textarea>'
+    + '</div>';
+  h += '<div class="btnrow"><button class="primary" id="addPost">Add a new post</button></div>';
+  ed.posts.forEach(function (p, i) {
+    h += '<div class="post-edit" data-i="' + i + '">'
+      + '<div class="head"><span class="n">Post ' + (i + 1) + (p.hidden ? ' &middot; <span class="pill">hidden</span>' : '') + '</span>'
+      + '<button data-act="up" ' + (i === 0 ? 'disabled' : '') + '>&uarr;</button>'
+      + '<button data-act="down" ' + (i === ed.posts.length - 1 ? 'disabled' : '') + '>&darr;</button>'
+      + '<button class="danger" data-act="del">Delete</button></div>'
+      + '<label>Title</label><input type="text" data-f="title" value="' + esc(p.title) + '">'
+      + '<label>Date</label><input type="date" data-f="date" value="' + esc(p.date || todayIso()) + '">'
+      + '<label>Section</label><select data-f="section">'
+      + '<option value="0"' + (postSectionEd(p) === 0 ? ' selected' : '') + '>' + esc((ed.sections || [])[0] || 'Tenant issues') + '</option>'
+      + '<option value="1"' + (postSectionEd(p) === 1 ? ' selected' : '') + '>' + esc((ed.sections || [])[1] || 'Landlord issues') + '</option>'
+      + '</select>'
+      + '<label>Petition link (optional, must already exist)</label><input type="text" data-f="petition" value="' + esc(p.petition || '') + '" placeholder="https://petition.parliament.uk/...">'
+      + '<label>Text</label><textarea data-f="body">' + esc(p.body) + '</textarea>'
+      + '<p class="field-note">A blank line starts a new paragraph. Use **bold** for bold. Web addresses become links automatically.</p>'
+      + '<div class="btnrow"><button data-act="photo">Add photo</button></div>'
+      + '<div class="photos">';
+    (p.photos || []).forEach(function (ph) {
+      h += '<div class="thumb" data-ph="' + ph.id + '">'
+        + '<img data-phpath="' + esc(ph.path) + '" alt="">'
+        + '<span class="cap">' + esc(ph.caption || ph.name || 'photo') + '</span>'
+        + '<button class="danger" data-act="delphoto" data-ph="' + ph.id + '">Remove</button></div>';
+    });
+    h += '</div>'
+      + '<div class="chk"><input type="checkbox" id="res' + i + '" data-f="resolved" ' + (p.resolved ? 'checked' : '') + '>'
+      + '<label for="res' + i + '" style="margin:0;font-weight:400">This issue is resolved (it stays on the page, marked resolved)</label></div>'
+      + '<div class="chk"><input type="checkbox" id="hid' + i + '" data-f="hidden" ' + (p.hidden ? 'checked' : '') + '>'
+      + '<label for="hid' + i + '" style="margin:0;font-weight:400">Hide this post from the page</label></div>'
+      + '</div>';
+  });
+  return h;
+}
+function renderEditor() {
+  var t = content || { title: 'Landlord Matters' };
+  document.getElementById('top').innerHTML = ''
+    + '<header class="band"><div class="inner brand"><img class="logo" src="logo.png?v=3" alt="Landlord Matters">'
+    + '<p class="tag">Editing</p></div></header>'
+    + '<div class="editbar"><div class="inner">'
+    + '<span class="t">Editor</span>'
+    + '<span class="status" id="saveStatus"></span>'
+    + '<button id="viewBtn">View page</button>'
+    + '<button class="primary" id="saveBtn">Save changes</button>'
+    + '</div></div>'
+    + '<div class="wrap" id="editWrap">' + editorHtml() + '</div>';
+  bindEditor();
+}
+function collectEdits() {
+  ed.title = document.getElementById('fTitle').value.trim() || 'Landlord Matters';
+  ed.tagline = document.getElementById('fTag').value;
+  ed.intro = document.getElementById('fIntro').value;
+  ed.sections = [document.getElementById('fSec1').value.trim() || 'Tenant issues',
+                 document.getElementById('fSec2').value.trim() || 'Landlord issues'];
+  function reqPair(titleId, itemsId, defTitle) {
+    return {
+      title: document.getElementById(titleId).value.trim() || defTitle,
+      items: document.getElementById(itemsId).value.split('\n').map(function (s) { return s.trim(); }).filter(function (s) { return s; })
+    };
+  }
+  ed.requirements = [reqPair('fReqTitle1', 'fReqItems1', 'What makes a good tenant'),
+                     reqPair('fReqTitle2', 'fReqItems2', 'What makes a good landlord')];
+  document.querySelectorAll('.post-edit').forEach(function (el) {
+    var i = +el.getAttribute('data-i');
+    var p = ed.posts[i];
+    p.title = el.querySelector('[data-f=title]').value;
+    p.date = el.querySelector('[data-f=date]').value;
+    p.body = el.querySelector('[data-f=body]').value;
+    p.hidden = el.querySelector('[data-f=hidden]').checked;
+    p.section = el.querySelector('[data-f=section]').value === '1' ? 1 : 0;
+    p.resolved = el.querySelector('[data-f=resolved]').checked;
+    p.petition = el.querySelector('[data-f=petition]').value.trim();
+  });
+}
+function bindEditor() {
+  document.getElementById('viewBtn').onclick = function () { collectEdits(); content = JSON.parse(JSON.stringify(ed)); location.hash = '#/'; };
+  document.getElementById('saveBtn').onclick = saveContent;
+  document.getElementById('addPost').onclick = function () {
+    collectEdits();
+    ed.posts.unshift({ id: uid(), title: 'New post', date: todayIso(), body: '', photos: [], hidden: false, resolved: false, section: 0 });
+    renderEditor();
+    window.scrollTo(0, 0);
+  };
+  document.querySelectorAll('.post-edit').forEach(function (el) {
+    var i = +el.getAttribute('data-i');
+    el.querySelectorAll('button[data-act]').forEach(function (btn) {
+      var act = btn.getAttribute('data-act');
+      if (act === 'delphoto') return;
+      btn.onclick = function () {
+        collectEdits();
+        if (act === 'up' && i > 0) { var t = ed.posts[i - 1]; ed.posts[i - 1] = ed.posts[i]; ed.posts[i] = t; }
+        if (act === 'down' && i < ed.posts.length - 1) { var t2 = ed.posts[i + 1]; ed.posts[i + 1] = ed.posts[i]; ed.posts[i] = t2; }
+        if (act === 'del') {
+          if (!confirm('Delete this post? This cannot be undone.')) return;
+          ed.posts.splice(i, 1);
+        }
+        if (act === 'photo') { pickPhoto(i); return; }
+        renderEditor();
+      };
+    });
+    el.querySelectorAll('button[data-act=delphoto]').forEach(function (btn) {
+      btn.onclick = function () {
+        collectEdits();
+        var phid = btn.getAttribute('data-ph');
+        var p = ed.posts[i];
+        p.photos = (p.photos || []).filter(function (x) { return x.id !== phid; });
+        p.body = p.body.split('\n').filter(function (ln) { return ln.indexOf('[photo:' + phid + ']') === -1; }).join('\n');
+        renderEditor();
+      };
+    });
+  });
+  hydratePhotos(document.getElementById('editWrap'));
+}
+function pickPhoto(postIndex) {
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    setStatus('Uploading photo…');
+    var clean = f.name.replace(/[^A-Za-z0-9._-]/g, '_');
+    var path = PHOTO_DIR + '/' + Date.now() + '-' + clean;
+    var reader = new FileReader();
+    reader.onload = function () {
+      Dbx.upload(path, reader.result).then(function (res) {
+        if (res.status !== 'ok') { setStatus('Photo upload failed. Try again.', true); return; }
+        collectEdits();
+        var p = ed.posts[postIndex];
+        var id = uid();
+        p.photos = p.photos || [];
+        p.photos.push({ id: id, path: path, name: f.name, caption: '' });
+        p.body = (p.body ? p.body.replace(/\s*$/, '') + '\n\n' : '') + '[photo:' + id + ']\n';
+        renderEditor();
+        setStatus('Photo added. Move the [photo:…] line in the text if you want it elsewhere.');
+      });
+    };
+    reader.readAsArrayBuffer(f);
+  };
+  inp.click();
+}
+function setStatus(msg, isErr) {
+  var s = document.getElementById('saveStatus');
+  if (s) { s.textContent = msg; s.className = 'status ' + (isErr ? 'err' : 'ok'); }
+}
+function saveContent() {
+  collectEdits();
+  ed.updated = todayIso();
+  setStatus('Saving…');
+  var btn = document.getElementById('saveBtn');
+  if (btn) btn.disabled = true;
+  var json = JSON.stringify(ed, null, 2);
+  Dbx.upload(CONTENT_PATH, json, contentRev).then(function (res) {
+    if (btn) btn.disabled = false;
+    if (res.status === 'ok') {
+      contentRev = res.rev;
+      content = JSON.parse(json);
+      setStatus('Saved ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }));
+    } else if (res.status === 'conflict') {
+      setStatus('The page changed elsewhere. Reloading the latest copy, then tap Save again.', true);
+      loadContent(true);
+    } else {
+      setStatus('Save failed (' + esc(res.message || 'network') + '). Check your connection and tap Save again.', true);
+    }
+  });
+}
+
+/* ---------------- boot / routing ---------------- */
+function renderRoute() {
+  var top = document.getElementById('top');
+  var hash = location.hash || '#/';
+  if (hash === '#/edit') {
+    if (!Dbx.isConnected()) {
+      top.innerHTML = shell(splash('To edit this page, connect Dropbox first.', true));
+      bindSplash();
+      return;
+    }
+    if (!content) { top.innerHTML = shell('<p class="status">Loading…</p>'); loadContent(false, function () { location.hash = '#/edit'; route(); }); return; }
+    if (!ed) startEditor();
+    renderEditor();
+    return;
+  }
+  ed = null;
+  if (!content) {
+    top.innerHTML = shell(splash('Only the owner can view this page for now. Connect Dropbox to continue.', false));
+    bindSplash();
+    return;
+  }
+  if (votesOn() && voteCounts === null && !votesLoading) {
+    votesLoading = true;
+    fetchCounts().then(function () { votesLoading = false; renderRoute(); });
+  }
+  if (hash === '#/join') {
+    top.innerHTML = shell(viewJoin()); bindJoin();
+  } else if (hash === '#/privacy') {
+    top.innerHTML = shell(viewPrivacy());
+  } else if (hash.indexOf('#/p/') === 0) {
+    top.innerHTML = shell(viewPost(hash.slice(4)));
+  } else {
+    top.innerHTML = shell(viewHome());
+    bindSearch();
+  }
+  bindVotes(top);
+  hydratePhotos(top);
+  document.title = content.title;
+  window.scrollTo(0, 0);
+}
+function route() { renderRoute(); }
+function bindSplash() {
+  var b = document.getElementById('connectBtn');
+  if (b) b.onclick = function () { Dbx.connect(); };
+}
+function loadContent(keepRoute, done) {
+  Dbx.download(CONTENT_PATH).then(function (res) {
+    if (res.status === 'ok') {
+      try {
+        content = JSON.parse(res.text);
+        contentRev = res.rev;
+      } catch (e) { content = seedContent(); contentRev = res.rev; }
+    } else if (res.status === 'missing') {
+      content = seedContent();
+      contentRev = null;
+      Dbx.upload(CONTENT_PATH, JSON.stringify(content, null, 2), null).then(function (r2) {
+        if (r2.status === 'ok') contentRev = r2.rev;
+      });
+    } else {
+      content = null;
+    }
+    if (!keepRoute) route();
+    if (done) done();
+  });
+}
+window.addEventListener('hashchange', function () { route(); });
+
+var returned = Dbx.handleReturn(function () {
+  // connected: load content then render wherever the hash points
+  loadContent(false);
+}, function (msg) {
+  document.getElementById('top').innerHTML = shell(
+    '<div class="card splash"><h2>Sign-in problem</h2><p>' + esc(msg) + '</p>'
+    + '<button class="primary" id="connectBtn">Try again</button></div>');
+  bindSplash();
+});
+if (returned === 'idle') {
+  route();
+}
+</script>
+</body>
+</html>
+
