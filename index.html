@@ -429,7 +429,7 @@ function shell(inner) {
     + '<img class="logo" src="logo.png?v=3" alt="Landlord Matters">'
     + (t.tagline ? '<p class="tag">' + esc(t.tagline) + '</p>' : '')
     + '</div>'
-    + '<div class="inner" style="padding-top:0"><nav class="nav"><a href="#/">Home</a><a href="#/join" class="gold">Register</a><a href="https://wa.me/447547404279" target="_blank" rel="noopener">WhatsApp</a></nav></div></header>'
+    + '<div class="inner" style="padding-top:0"><nav class="nav"><a href="#/">Home</a><a href="#/join" class="gold">Register</a><a href="#/biggest-issues" class="gold">Biggest issues</a><a href="https://wa.me/447547404279" target="_blank" rel="noopener">WhatsApp</a></nav></div></header>'
     + '<div class="wrap">' + inner + '</div>'
     + '<footer class="foot"><span>' + (content && content.updated ? 'Last updated ' + fmtDate(content.updated) : '') + '</span>'
     + '<span><a href="#/join">Register</a><a href="#/privacy">Privacy</a><a href="#/edit">Edit page</a></span></footer>';
@@ -445,6 +445,9 @@ function viewJoin() {
     + '<label for="jDetails">Anything you would like to tell us (optional)</label><textarea id="jDetails" maxlength="1000"></textarea>'
     + '<label class="chk"><input type="checkbox" id="jConsent"><span>I agree to Landlord Matters storing these details to contact me about this site. I can ask for them to be removed at any time. <a href="#/privacy">Privacy notice</a></span></label>'
     + '<button id="jSend" type="button">Register</button><div id="jMsg" class="fmsg"></div></div>';
+}
+function viewBiggestIssues() {
+  return '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Biggest issues</h1><p class="excerpt">This section will hold the biggest issues that stay here until they are solved.</p></div>';
 }
 function viewPrivacy() {
   return '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Privacy notice</h1><div class="body">'
@@ -772,6 +775,8 @@ function renderRoute() {
     top.innerHTML = shell(viewJoin()); bindJoin();
   } else if (hash === '#/privacy') {
     top.innerHTML = shell(viewPrivacy());
+  } else if (hash === '#/biggest-issues') {
+    top.innerHTML = shell(viewBiggestIssues());
   } else if (hash.indexOf('#/p/') === 0) {
     top.innerHTML = shell(viewPost(hash.slice(4)));
   } else {
