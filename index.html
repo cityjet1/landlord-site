@@ -446,8 +446,50 @@ function viewJoin() {
     + '<label class="chk"><input type="checkbox" id="jConsent"><span>I agree to Landlord Matters storing these details to contact me about this site. I can ask for them to be removed at any time. <a href="#/privacy">Privacy notice</a></span></label>'
     + '<button id="jSend" type="button">Register</button><div id="jMsg" class="fmsg"></div></div>';
 }
+var demoIssues = [
+  { id:'fair-rules', title:'Fair rules for landlords and tenants', detail:'Example campaign topic. Replace with a confirmed issue before inviting public votes.' },
+  { id:'policy-checks', title:'Check that housing policy is followed', detail:'Example campaign topic. Replace with a confirmed issue before inviting public votes.' },
+  { id:'good-outcomes', title:'Better outcomes for everyone', detail:'Example campaign topic. Replace with a confirmed issue before inviting public votes.' }
+];
+function readDemoState() {
+  try { return JSON.parse(localStorage.getItem('lm_demo_issues') || '{}') || {}; }
+  catch (e) { return {}; }
+}
 function viewBiggestIssues() {
-  return '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Biggest issues</h1><p class="excerpt">This section will hold the biggest issues that stay here until they are solved.</p></div>';
+  var state = readDemoState();
+  var owner = Dbx.isConnected();
+  var h = '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Biggest issues and campaigns</h1><p class="excerpt">Demo only. Votes are saved in this browser and are not shared with other visitors. These example topics are placeholders.</p></div>';
+  demoIssues.forEach(function (it) {
+    var row = state[it.id] || {};
+    var solved = !!row.solved;
+    h += '<div class="card issue-demo"><h2>' + esc(it.title) + (solved ? ' <span class="pill resolved">Solved</span>' : '') + '</h2><p class="excerpt">' + esc(it.detail) + '</p><p><strong>' + (Number(row.votes) || 0) + '</strong> local demo votes</p>';
+    if (!solved) h += '<button type="button" data-demo-vote="' + esc(it.id) + '">Vote</button>';
+    if (owner) h += '<button type="button" data-demo-solve="' + esc(it.id) + '">' + (solved ? 'Mark unsolved' : 'Mark solved') + '</button>';
+    h += '</div>';
+  });
+  if (!owner) h += '<p class="status">Only the site owner can change the solved state after connecting Dropbox.</p>';
+  return h;
+}
+function bindDemoIssues(rootEl) {
+  rootEl.querySelectorAll('[data-demo-vote]').forEach(function (btn) {
+    btn.onclick = function () {
+      var id = btn.getAttribute('data-demo-vote'), state = readDemoState();
+      state[id] = state[id] || { votes:0, solved:false };
+      state[id].votes = (Number(state[id].votes) || 0) + 1;
+      localStorage.setItem('lm_demo_issues', JSON.stringify(state));
+      renderRoute();
+    };
+  });
+  rootEl.querySelectorAll('[data-demo-solve]').forEach(function (btn) {
+    btn.onclick = function () {
+      if (!Dbx.isConnected()) return;
+      var id = btn.getAttribute('data-demo-solve'), state = readDemoState();
+      state[id] = state[id] || { votes:0, solved:false };
+      state[id].solved = !state[id].solved;
+      localStorage.setItem('lm_demo_issues', JSON.stringify(state));
+      renderRoute();
+    };
+  });
 }
 function viewPrivacy() {
   return '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Privacy notice</h1><div class="body">'
@@ -763,7 +805,8 @@ function renderRoute() {
   }
   ed = null;
   if (!content) {
-    top.innerHTML = shell(splash('Only the owner can view this page for now. Connect Dropbox to continue.', false));
+    var gateBack = (hash && hash !== '#/' && hash !== '#') ? '<a class="back" href="#/">&larr; Back</a>' : '';
+    top.innerHTML = shell(gateBack + splash('Only the owner can view this page for now. Connect Dropbox to continue.', false));
     bindSplash();
     return;
   }
@@ -777,6 +820,7 @@ function renderRoute() {
     top.innerHTML = shell(viewPrivacy());
   } else if (hash === '#/biggest-issues') {
     top.innerHTML = shell(viewBiggestIssues());
+    bindDemoIssues(top);
   } else if (hash.indexOf('#/p/') === 0) {
     top.innerHTML = shell(viewPost(hash.slice(4)));
   } else {
