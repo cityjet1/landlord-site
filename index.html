@@ -493,7 +493,8 @@ function viewHome() {
   var posts = q ? all.filter(function (p) {
     return (p.title || '').toLowerCase().indexOf(q) !== -1 || (p.body || '').toLowerCase().indexOf(q) !== -1;
   }) : all;
-  var h = content.intro ? '<p class="intro">' + inline(content.intro) + '</p>' : '';
+  var h = '<section class="card" id="purpose"><h2>About Landlord Matters</h2><p class="excerpt">Where decent tenants and good landlords thrive. Landlord Matters works for fairness for landlords and tenants, checks that policy is followed, and supports the best outcomes for everyone.</p></section>';
+  h += content.intro ? '<p class="intro">' + inline(content.intro) + '</p>' : '';
   h += '<div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="#55616b" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg><input type="text" id="q" placeholder="Search all posts…" value="' + esc(sessionStorage.getItem('site_q') || '') + '"></div>';
   if (!all.length) h += '<div class="card"><p class="status">No posts yet.</p></div>';
   else if (q && !posts.length) h += '<p class="noresult">Nothing matches that search.</p>';
