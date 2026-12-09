@@ -142,7 +142,7 @@ span.vote.done { font-size:14px; font-weight:600; color:var(--ok); }
 .form button:disabled { opacity:.6; }
 .fmsg { margin-top:14px; font-weight:600; }
 .fmsg.bad { color:#a02525; } .fmsg.ok { color:#1f7a45; }
-.smallprint { font-size:13.5px; color:var(--soft); }
+.smallprint { font-size:11.5px; color:#8a949c; margin:6px 0; }
 .foot a { margin-left:14px; }
 
 .arg-panel { margin-top:22px; padding:18px; border:1px solid var(--line); border-radius:12px; background:#f8fafb; }
@@ -302,7 +302,7 @@ function todayIso() {
 function seedContent() {
   return {
     title: 'Landlord Matters',
-    tagline: 'Notes, letters and campaign material from a private landlord',
+    tagline: 'Where decent tenants and good landlords thrive.',
     intro: 'This page is a voice for landlords and tenants. Most landlords are ordinary people providing good homes, and most tenants look after them well. Here I share letters, research and campaign notes arguing for fair play on both sides: rules that protect good tenants without punishing good landlords.',
     updated: todayIso(),
     posts: [{
@@ -446,18 +446,18 @@ function shell(inner) {
 }
 
 function viewJoin() {
-  return '<a class="back" href="#/">&larr; Back</a><div class="card article form"><h1>Register to vote</h1>'
-    + '<p class="excerpt">Register with your email and whether you are a landlord or tenant. This is a prototype and does not save your email.</p>'
+  return '<a class="back" href="#/">&larr; Back</a><div class="card article form"><h1>Join and vote</h1>'
+    + '<p class="excerpt">Landlord or tenant? Join and vote.</p>'
     + '<label for="jEmail">Email address</label><input type="email" id="jEmail" maxlength="254" autocomplete="email">'
     + '<label for="jRole">I am a</label><select id="jRole"><option value="tenant">Tenant</option><option value="landlord">Landlord</option></select>'
-    + '<label for="jAbout">About yourself (optional, max 50 characters)</label><input type="text" id="jAbout" maxlength="50" aria-describedby="jAboutCount"><div id="jAboutCount" class="status">0 / 50</div>'
-    + '<p class="status">Demo only: email and note are used in this page session, not sent or stored.</p>'
-    + '<button id="jSend" type="button">Continue to vote</button><div id="jMsg" class="fmsg"></div></div>';
+    + '<label for="jAbout">About you (optional)</label><input type="text" id="jAbout" maxlength="50" aria-describedby="jAboutCount"><div id="jAboutCount" class="status">0 / 50</div>'
+    + '<p class="smallprint">Demo. Nothing saved.</p>'
+    + '<button id="jSend" type="button">Join</button><div id="jMsg" class="fmsg"></div></div>';
 }
 var demoIssues = [
-  { id:'landlord-database', title:'Landlord database', detail:'The proposed landlord database is rushed, inefficient, costly and inappropriate, and may not identify bad landlords.' },
-  { id:'tenant-affordability', title:'Tenant affordability and LHA', detail:'The government’s refusal to increase Local Housing Allowance has left many vulnerable tenants very poor.' },
-  { id:'damp-mould', title:'Damp and mould, the truth', detail:'A place to share concerns and experiences about damp and mould in rented homes.' }
+  { id:'landlord-database', title:'Landlord database', detail:'Rushed. Costly. May miss the bad landlords.' },
+  { id:'tenant-affordability', title:'Tenant affordability', detail:'Frozen LHA leaves vulnerable tenants poorer.' },
+  { id:'damp-mould', title:'Damp and mould', detail:'Share what you have seen.' }
 ];
 function readDemoState() {
   try { return JSON.parse(sessionStorage.getItem('lm_demo_issues') || '{}') || {}; }
@@ -472,7 +472,7 @@ function readDemoVotes() {
   catch (e) { return {}; }
 }
 function viewBiggestIssues() {
-  var h = '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Biggest issues and campaigns</h1><p class="excerpt">Choose an issue to read it and vote. This prototype keeps registration and votes in this browser tab only.</p><ol class="issue-list">';
+  var h = '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Biggest issues</h1><p class="excerpt">Pick one. Vote.</p><ol class="issue-list">';
   demoIssues.forEach(function (it) {
     h += '<li><a href="#/issue/' + encodeURIComponent(it.id) + '">' + esc(it.title) + '</a></li>';
   });
@@ -484,36 +484,36 @@ function viewDemoIssue(id) {
   if (!it) return '<a class="back" href="#/">&larr; Back to Home</a><p class="status">Issue not found.</p>';
   var state = readDemoState(), votes = readDemoVotes(), row = state[it.id] || {}, member = demoMember(), solved = !!row.solved;
   var h = '<a class="back" href="#/">&larr; Back to Home</a><article class="card article"><p class="date">Issue ' + (demoIssues.indexOf(it) + 1) + ' of ' + demoIssues.length + '</p><h1>' + esc(it.title) + '</h1><p class="excerpt">' + esc(it.detail) + '</p>';
-  h += '<p><strong>' + (Number(row.votes) || 0) + '</strong> votes in this tab</p>';
+  h += '<p><strong>' + (Number(row.votes) || 0) + '</strong> votes</p>';
   if (solved) h += '<span class="pill resolved">Solved</span>';
   else if (!member) h += '<a class="button" href="#/join">Register to vote</a>';
-  else if (votes[it.id]) h += '<span class="vote done">✓ Voted in this session</span>';
+  else if (votes[it.id]) h += '<span class="vote done">✓ Voted</span>';
   else h += '<button type="button" data-demo-vote="' + esc(it.id) + '">Vote</button>';
   if (Dbx.isConnected()) h += '<button type="button" data-demo-solve="' + esc(it.id) + '">' + (solved ? 'Mark unsolved' : 'Mark solved') + '</button>';
-  h += '<section class="arg-panel"><h2>Arguments on this issue</h2>';
-  h += '<p class="status">Prototype mock-up only. Typed text is limited to 300 characters, about 20 seconds spoken. Voice recording is a simulated control: no microphone is opened and no audio is uploaded or saved.</p>';
-  if (!member) h += '<p><a class="button" href="#/join">Register to add an argument</a></p>';
+  h += '<section class="arg-panel"><h2>Arguments</h2>';
+  h += '<p class="smallprint">Demo. Nothing recorded.</p>';
+  if (!member) h += '<p><a class="button" href="#/join">Join to add an argument</a></p>';
   else {
-    h += '<label for="argText">Type an argument (max 300 characters)</label><textarea id="argText" class="arg-type" maxlength="300" placeholder="Share a short argument..."></textarea><div id="argCount" class="status">0 / 300</div>';
-    h += '<div class="arg-row"><button type="button" disabled>Post typed argument (demo only)</button><span class="status">Nothing will be recorded.</span></div>';
-    h += '<div class="arg-row"><button type="button" class="arg-record" id="argRecord">Start voice recording</button><span class="status" id="argTimer">20 seconds maximum</span></div>';
-    h += '<div class="arg-row"><button type="button" class="arg-play" data-demo-play>▶ Play (mock)</button><span class="status" data-play-status>Example only, no real voice clip exists.</span></div>';
+    h += '<label for="argText">Your argument (300 characters)</label><textarea id="argText" class="arg-type" maxlength="300" placeholder="Keep it short"></textarea><div id="argCount" class="status">0 / 300</div>';
+    h += '<div class="arg-row"><button type="button" disabled>Post (demo)</button><span class="smallprint">Demo.</span></div>';
+    h += '<div class="arg-row"><button type="button" class="arg-record" id="argRecord">Start voice recording</button><span class="smallprint" id="argTimer">20 seconds max</span></div>';
+    h += '<div class="arg-row"><button type="button" class="arg-play" data-demo-play>▶ Play (mock)</button><span class="smallprint" data-play-status>Example</span></div>';
   }
-  h += '<h2 style="margin-top:20px">Summary of arguments</h2><div class="arg-summary">Prototype placeholder: a real version would transcribe and review submissions, filter false or abusive claims, and show a short summary. Automated filtering can be wrong. Tim would need a way to remove items.</div>';
-  h += '<h2 style="margin-top:20px">Arguments</h2><ul class="arg-list"><li><strong>Example typed argument</strong><br><span class="status">Placeholder example. Not submitted by a visitor.</span></li><li><strong>Example voice argument</strong><br><button type="button" class="arg-play" data-demo-play>▶ Play (mock)</button> <span class="status" data-play-status>Placeholder only, no audio saved.</span></li></ul>';
-  h += '<p class="status">One demo vote per issue in this browser tab. It is not a real person-level vote limit.</p></section></article>';
+  h += '<h2 style="margin-top:20px">In short</h2><div class="arg-summary">A short summary of the arguments will go here.</div>';
+  h += '<h2 style="margin-top:20px">Latest</h2><ul class="arg-list"><li><strong>Example typed argument</strong><br><span class="smallprint">Example</span></li><li><strong>Example voice argument</strong><br><button type="button" class="arg-play" data-demo-play>▶ Play (mock)</button> <span class="smallprint" data-play-status>Example</span></li></ul>';
+  h += '<p class="smallprint">One vote each. Demo.</p></section></article>';
   return h;
 }
 function bindDemoIssues(rootEl) {
   var text = document.getElementById('argText'), count = document.getElementById('argCount');
   if (text && count) text.addEventListener('input', function () { count.textContent = text.value.length + ' / 300'; });
   var rec = document.getElementById('argRecord'), timer = document.getElementById('argTimer');
-  rootEl.querySelectorAll('[data-demo-play]').forEach(function (btn) { btn.onclick = function () { var status = btn.parentElement.querySelector('[data-play-status]'); if (status) status.textContent = 'Prototype only: no audio is stored to play.'; }; });
+  rootEl.querySelectorAll('[data-demo-play]').forEach(function (btn) { btn.onclick = function () { var status = btn.parentElement.querySelector('[data-play-status]'); if (status) status.textContent = 'Example only'; }; });
   if (rec && timer) rec.onclick = function () {
-    var remaining = 20; rec.disabled = true; rec.textContent = 'Recording demo...'; timer.textContent = remaining + ' seconds remaining';
+    var remaining = 20; rec.disabled = true; rec.textContent = 'Recording...'; timer.textContent = remaining + ' seconds left';
     var id = window.setInterval(function () {
-      remaining -= 1; timer.textContent = remaining + ' seconds remaining';
-      if (remaining <= 0) { window.clearInterval(id); rec.disabled = false; rec.textContent = 'Start voice recording'; timer.textContent = 'Demo stopped at 20 seconds. No audio captured or saved.'; }
+      remaining -= 1; timer.textContent = remaining + ' seconds left';
+      if (remaining <= 0) { window.clearInterval(id); rec.disabled = false; rec.textContent = 'Start voice recording'; timer.textContent = 'Stopped. Nothing saved.'; }
     }, 1000);
   };
   rootEl.querySelectorAll('[data-demo-vote]').forEach(function (btn) {
@@ -542,9 +542,8 @@ function bindDemoIssues(rootEl) {
 }
 function viewPrivacy() {
   return '<a class="back" href="#/">&larr; Back</a><div class="card article"><h1>Privacy notice</h1><div class="body">'
-    + '<p>This prototype does not send or store your email or optional note. Registration role, demo votes and counts stay in this browser tab only and are not shared. Closing the tab clears the demo.</p>'
-    + '<p>Before any live collection, a full privacy notice must explain who is responsible, purposes and lawful basis, recipients and service providers, any international transfers, retention, applicable rights and how to complain to the ICO. People must see it when their details are collected.</p>'
-    + '<p>No real registration data is being collected in this prototype.</p></div></div>';
+    + '<p>Demo only. We do not store your email. Nothing leaves your browser.</p>'
+    + '<p>A full privacy notice comes before any real sign ups.</p></div></div>';
 }
 function bindJoin() {
   var b = document.getElementById('jSend'); if (!b) return;
@@ -555,7 +554,7 @@ function bindJoin() {
     var emailField = document.getElementById('jEmail');
     var email = emailField.value.trim(), role = document.getElementById('jRole').value;
     m.className = 'fmsg bad';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { m.textContent = 'Please enter a valid email address.'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { m.textContent = 'Enter a valid email.'; return; }
     var member = demoMember();
     if (!member) member = { token:String(Date.now()) + Math.random().toString(36).slice(2), role:role };
     else member.role = role;
@@ -563,7 +562,7 @@ function bindJoin() {
     emailField.value = '';
     if (about) about.value = '';
     if (count) count.textContent = '0 / 50';
-    m.className = 'fmsg ok'; m.textContent = 'Demo registration ready. Your email and note were discarded, not saved. Continue to Biggest issues to try a vote.';
+    m.className = 'fmsg ok'; m.textContent = 'Done. Nothing saved. On to the issues.';
     window.setTimeout(function () { location.hash = '#/biggest-issues'; }, 800);
   };
 }
@@ -577,8 +576,8 @@ function postCard(p) {
     + '<p class="date">' + esc(fmtDate(p.date)) + (p.resolved ? ' &nbsp;<span class="pill resolved">Resolved</span>' : '') + '</p>'
     + '<h2><a href="#/p/' + p.id + '">' + esc(p.title) + '</a></h2>'
     + '<p class="excerpt">' + esc(excerpt(p)) + '</p>'
-    + '<div class="cardfoot"><a class="read" href="#/p/' + p.id + '">Read more &rarr;</a>'
-    + (p.petition ? '<a class="petition" href="' + esc(p.petition) + '" target="_blank" rel="noopener">Support the petition &rarr;</a>' : '')
+    + '<div class="cardfoot"><a class="read" href="#/p/' + p.id + '">Read &rarr;</a>'
+    + (p.petition ? '<a class="petition" href="' + esc(p.petition) + '" target="_blank" rel="noopener">Sign the petition &rarr;</a>' : '')
     + voteButtonHtml(p) + '</div>'
     + '</div>';
 }
@@ -589,7 +588,7 @@ function viewHome() {
   var posts = q ? all.filter(function (p) {
     return (p.title || '').toLowerCase().indexOf(q) !== -1 || (p.body || '').toLowerCase().indexOf(q) !== -1;
   }) : all;
-  var h = '<section class="card" id="purpose"><h2>About Landlord Matters</h2><p class="excerpt">Where decent tenants and good landlords thrive. Landlord Matters works for fairness for landlords and tenants, checks that policy is followed, and supports the best outcomes for everyone.</p></section>';
+  var h = '<section class="card" id="purpose"><h2>Fair play for all</h2><p class="excerpt">Where decent tenants and good landlords thrive.</p></section>';
   h += '<section class="card"><h2>Biggest issues</h2><ol class="issue-list">';
   demoIssues.forEach(function (it) { h += '<li><a href="#/issue/' + encodeURIComponent(it.id) + '">' + esc(it.title) + '</a></li>'; });
   h += '</ol></section>';
@@ -645,7 +644,7 @@ function viewPost(id) {
     + '<p class="date">' + esc(fmtDate(p.date)) + (p.resolved ? ' &nbsp;<span class="pill resolved">Resolved</span>' : '') + '</p>'
     + '<h1>' + esc(p.title) + '</h1>'
     + '<div class="body">' + renderBody(p) + '</div>'
-    + '<div class="cardfoot">' + (p.petition ? '<a class="petition" href="' + esc(p.petition) + '" target="_blank" rel="noopener">Support the petition &rarr;</a>' : '')
+    + '<div class="cardfoot">' + (p.petition ? '<a class="petition" href="' + esc(p.petition) + '" target="_blank" rel="noopener">Sign the petition &rarr;</a>' : '')
     + voteButtonHtml(p) + '</div>'
     + '</article>';
 }
@@ -654,7 +653,7 @@ function splash(msg, isEditor) {
     + '<h2>This is a private page</h2>'
     + '<p>' + esc(msg) + '</p>'
     + '<button class="primary" id="connectBtn">Connect Dropbox</button>'
-    + '<p class="status" style="margin-top:14px">Same sign-in as your property jobs app. Nothing is shared until you say so.</p>'
+    + '<p class="smallprint" style="margin-top:14px">Owner only.</p>'
     + '</div>';
 }
 
@@ -860,7 +859,7 @@ function renderRoute() {
   ed = null;
   if (!content) {
     var gateBack = (hash && hash !== '#/' && hash !== '#') ? '<a class="back" href="#/">&larr; Back</a>' : '';
-    top.innerHTML = shell(gateBack + splash('Only the owner can view this page for now. Connect Dropbox to continue.', false));
+    top.innerHTML = shell(gateBack + splash('Private for now.', false));
     bindSplash();
     return;
   }
